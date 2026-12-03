@@ -1,0 +1,34 @@
+{
+  "windows": [
+    {
+      "name": "mainmenu",
+      "comment": "component tags",
+      "tags": 17
+      "elements":
+      [{
+        "name": "Background"
+        "tags": 1,
+         "position": [
+            0,
+            0,
+            -100
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+        }]
+    },
+    {
+      "name": "nothing",
+      "comment": "component tags",
+      "tags": 16
+    }
+  ]
+}

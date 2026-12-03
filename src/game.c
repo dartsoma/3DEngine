@@ -21,6 +21,7 @@
 #include "gf3d_swapchain.h"
 #include "gf3d_vgraphics.h"
 #include "level.h"
+#include "ui_core.h"
 #include "model.h"
 
 #include "entity_core.h"
@@ -31,8 +32,7 @@ extern int __DEBUG;
 static int _done = 0;
 static Uint32 frame_delay = 33;
 static float fps = 0;
-char name[255];
-
+static float typedebounce = 0;
 void parse_arguments(int argc, char* argv[]);
 void game_frame_delay();
 
@@ -45,9 +45,10 @@ int main(int argc, char* argv[]) {
     int lastUpdate = SDL_GetTicks();
     int current;
     float deltatime, deltastep = 0;
-
+    int mousestate;
     Entity* player;
     Sprite* bg;
+    uint8_t paused = 0;
 
     // initializtion
     parse_arguments(argc, argv);
@@ -84,11 +85,18 @@ int main(int argc, char* argv[]) {
         gf2d_mouse_update();
         gf2d_font_update();
 
+        // mouseclicked
+        mousestate = 0;
+        mousestate |= gf2d_mouse_button_pressed(0);
+        mousestate |= (gf2d_mouse_button_pressed(1) << 1);
+
         current = SDL_GetTicks();
 
         deltatime = (current - lastUpdate) / 1000.f;
         deltastep += deltatime;
-        entity_manager_think();
+        if (!paused) {
+            entity_manager_think();
+        }
 
         if (deltastep < 0) {
             deltastep = 0; // Cap at 60 FPS
@@ -99,7 +107,13 @@ int main(int argc, char* argv[]) {
         while (deltastep >= 0.016) {
             // phys
             deltastep -= 0.016;
-            entity_manager_update();
+            // type debounce
+
+            update_text(&typedebounce);
+            update_windows(gf2d_mouse_get_position(), mousestate); // do all logic
+            if (!paused) {
+                entity_manager_update();
+            }
         }
         lastUpdate = current;
 
@@ -114,8 +128,15 @@ int main(int argc, char* argv[]) {
 
         entity_manager_draw();
         level_build();
+
+        // delete soon
         snprintf(name, sizeof(name), "Speed: %f", player_get_speed(player));
         gf2d_font_draw_line_tag(name, FT_H1, GFC_COLOR_WHITE, gfc_vector2d(10, 10));
+        // delete soon
+
+        // draw active windows
+
+        // window should display mouse
         gf2d_mouse_draw();
         gf3d_vgraphics_render_end();
         if (gfc_input_command_down("exit"))
