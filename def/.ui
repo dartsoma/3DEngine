@@ -1,34 +1,852 @@
-{
-  "windows": [
-    {
-      "name": "mainmenu",
-      "comment": "component tags",
-      "tags": 17
-      "elements":
-      [{
-        "name": "Background"
-        "tags": 1,
-         "position": [
-            0,
-            0,
-            -100
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "scale": [
-            1,
-            1,
-            1
-          ],
-        }]
-    },
-    {
-      "name": "nothing",
-      "comment": "component tags",
-      "tags": 16
-    }
-  ]
-}
+[
+  {
+    "ui": [
+      {
+        "name": "main_menu",
+        "size": [
+          1,
+          1
+        ],
+        "position": [
+          0,
+          0
+        ],
+        "sprite": "images/backgrounds/menu.png",
+        "elements": [
+          {
+            "type": 1,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              799,
+              517
+            ],
+            "eventid": 1,
+            "sprite": "images/mm_leave.png",
+            "sprite_w": 458,
+            "sprite_h": 145,
+            "active": 1
+          },
+          {
+            "type": 1,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              799,
+              201
+            ],
+            "eventid": 2,
+            "sprite": "images/mm_play.png",
+            "sprite_w": 421,
+            "sprite_h": 145,
+            "active": 1
+          },
+          {
+            "type": 1,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              799,
+              359
+            ],
+            "eventid": 3,
+            "sprite": "images/mm_edit.png",
+            "sprite_w": 554,
+            "sprite_h": 145,
+            "active": 1
+          },
+          {
+            "type": 5,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              -5,
+              11
+            ],
+            "sprite": "images/mainmenu.png",
+            "sprite_w": 750,
+            "sprite_h": 405,
+            "active": 1
+          },
+          {
+            "type": 5,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              791,
+              292
+            ],
+            "sprite": "images/mm_goop.png",
+            "sprite_w": 8,
+            "sprite_h": 447,
+            "active": 1
+          }
+        ]
+      },
+      {
+        "name": "level_select",
+        "size": [
+          1,
+          1
+        ],
+        "position": [
+          0,
+          0
+        ],
+        "sprite": "images/backgrounds/select.png",
+        "elements": [
+          {
+            "type": 5,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              277,
+              222
+            ],
+            "sprite": "images/ls_thumbnail.png",
+            "sprite_w": 646,
+            "sprite_h": 408,
+            "active": 1
+          },
+          {
+            "type": 5,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              302,
+              -158
+            ],
+            "sprite": "images/ls_selectpipe.png",
+            "sprite_w": 596,
+            "sprite_h": 316,
+            "active": 1
+          },
+          {
+            "type": 2,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              393,
+              68
+            ],
+            "name": "ls_levelname",
+            "sprite": "images/ls_levelname.png",
+            "sprite_w": 414,
+            "sprite_h": 74,
+            "fontsize": 0,
+            "active": 1
+          },
+          {
+            "type": 1,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              947,
+              10
+            ],
+            "eventid": 4,
+            "sprite": "images/ls_left.png",
+            "sprite_w": 228,
+            "sprite_h": 260,
+            "active": 1
+          },
+          {
+            "type": 1,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              25,
+              10
+            ],
+            "eventid": 5,
+            "sprite": "images/ls_right.png",
+            "sprite_w": 228,
+            "sprite_h": 260,
+            "active": 1
+          },
+          {
+            "type": 1,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              -293,
+              485
+            ],
+            "eventid": 6,
+            "sprite": "images/ls_back.png",
+            "sprite_w": 554,
+            "sprite_h": 145,
+            "active": 1
+          },
+          {
+            "type": 1,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              939,
+              485
+            ],
+            "eventid": 7,
+            "sprite": "images/ls_go.png",
+            "sprite_w": 554,
+            "sprite_h": 145,
+            "active": 1
+          }
+        ]
+      },
+      {
+        "name": "player_hud",
+        "size": [
+          1,
+          1
+        ],
+        "position": [
+          0,
+          0
+        ],
+        "sprite": "images/backgrounds/hud.png",
+        "elements": [
+          {
+            "type": 5,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              33,
+              456
+            ],
+            "sprite": "images/ph_speedometer.png",
+            "sprite_w": 230,
+            "sprite_h": 282,
+            "active": 1
+          },
+          {
+            "type": 2,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              82,
+              515
+            ],
+            "name": "ph_mph",
+            "sprite": "n/a",
+            "sprite_w": 132,
+            "sprite_h": 111,
+            "fontsize": 0,
+            "active": 1
+          }
+        ]
+      },
+      {
+        "name": "editor_hub",
+        "size": [
+          1,
+          1
+        ],
+        "position": [
+          0,
+          0
+        ],
+        "sprite": "images/backgrounds/hub.png",
+        "elements": [
+          {
+            "type": 3,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              390,
+              28
+            ],
+            "id": 1,
+            "sprite": "images/eh_selected.png",
+            "sprite_w": 389,
+            "sprite_h": 51,
+            "placeholder": "",
+            "fontsize": 0,
+            "active": 1
+          },
+          {
+            "type": 4,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              36,
+              28
+            ],
+            "name": "eh_spawner",
+            "active": 1,
+            "elements": [
+              {
+                "type": 5,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  36,
+                  28
+                ],
+                "sprite": "images/eh_backdrop1.png",
+                "sprite_w": 289,
+                "sprite_h": 213,
+                "active": 1
+              },
+              {
+                "type": 2,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  51,
+                  86
+                ],
+                "name": "eh_coordinatex",
+                "sprite": "n/a",
+                "sprite_w": 85,
+                "sprite_h": 42,
+                "fontsize": 0,
+                "active": 1
+              },
+              {
+                "type": 2,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  139,
+                  86
+                ],
+                "name": "eh_coordinatey",
+                "sprite": "n/a",
+                "sprite_w": 85,
+                "sprite_h": 42,
+                "fontsize": 0,
+                "active": 1
+              },
+              {
+                "type": 2,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  227,
+                  86
+                ],
+                "name": "eh_coordinatez",
+                "sprite": "n/a",
+                "sprite_w": 85,
+                "sprite_h": 42,
+                "fontsize": 0,
+                "active": 1
+              },
+              {
+                "type": 2,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  51,
+                  37
+                ],
+                "name": "eh_spawnable",
+                "sprite": "n/a",
+                "sprite_w": 261,
+                "sprite_h": 42,
+                "fontsize": 0,
+                "active": 1
+              },
+              {
+                "type": 1,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  200,
+                  184
+                ],
+                "eventid": 8,
+                "sprite": "images/eh_originreset.png",
+                "sprite_w": 112,
+                "sprite_h": 42,
+                "active": 1
+              },
+              {
+                "type": 1,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  127,
+                  135
+                ],
+                "eventid": 9,
+                "sprite": "images/eh_spawn.png",
+                "sprite_w": 108,
+                "sprite_h": 42,
+                "active": 1
+              },
+              {
+                "type": 1,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  51,
+                  184
+                ],
+                "eventid": 10,
+                "sprite": "images/eh_origin.png",
+                "sprite_w": 112,
+                "sprite_h": 42,
+                "active": 1
+              }
+            ]
+          },
+          {
+            "type": 4,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              845,
+              25
+            ],
+            "name": "eh_labels",
+            "active": 1,
+            "elements": [
+              {
+                "type": 5,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  845,
+                  25
+                ],
+                "sprite": "images/eh_backdrop2.png",
+                "sprite_w": 333,
+                "sprite_h": 215,
+                "active": 1
+              },
+              {
+                "type": 2,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  903,
+                  41
+                ],
+                "name": "eh_potx",
+                "sprite": "n/a",
+                "sprite_w": 85,
+                "sprite_h": 42,
+                "fontsize": 0,
+                "active": 1
+              },
+              {
+                "type": 2,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  991,
+                  41
+                ],
+                "name": "eh_poty",
+                "sprite": "n/a",
+                "sprite_w": 85,
+                "sprite_h": 42,
+                "fontsize": 0,
+                "active": 1
+              },
+              {
+                "type": 2,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  1079,
+                  41
+                ],
+                "name": "eh_potz",
+                "sprite": "n/a",
+                "sprite_w": 85,
+                "sprite_h": 42,
+                "fontsize": 0,
+                "active": 1
+              },
+              {
+                "type": 2,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  903,
+                  87
+                ],
+                "name": "eh_rotx",
+                "sprite": "n/a",
+                "sprite_w": 85,
+                "sprite_h": 42,
+                "fontsize": 0,
+                "active": 1
+              },
+              {
+                "type": 2,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  991,
+                  87
+                ],
+                "name": "eh_roty",
+                "sprite": "n/a",
+                "sprite_w": 85,
+                "sprite_h": 42,
+                "fontsize": 0,
+                "active": 1
+              },
+              {
+                "type": 2,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  1079,
+                  87
+                ],
+                "name": "eh_rotz",
+                "sprite": "n/a",
+                "sprite_w": 85,
+                "sprite_h": 42,
+                "fontsize": 0,
+                "active": 1
+              },
+              {
+                "type": 2,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  903,
+                  133
+                ],
+                "name": "eh_scalex",
+                "sprite": "n/a",
+                "sprite_w": 85,
+                "sprite_h": 42,
+                "fontsize": 0,
+                "active": 1
+              },
+              {
+                "type": 2,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  991,
+                  133
+                ],
+                "name": "eh_scaley",
+                "sprite": "n/a",
+                "sprite_w": 85,
+                "sprite_h": 42,
+                "fontsize": 0,
+                "active": 1
+              },
+              {
+                "type": 2,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  1079,
+                  133
+                ],
+                "name": "eh_scalez",
+                "sprite": "n/a",
+                "sprite_w": 85,
+                "sprite_h": 42,
+                "fontsize": 0,
+                "active": 1
+              },
+              {
+                "type": 2,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  903,
+                  181
+                ],
+                "name": "eh_propname",
+                "sprite": "n/a",
+                "sprite_w": 261,
+                "sprite_h": 42,
+                "fontsize": 0,
+                "active": 1
+              }
+            ]
+          },
+          {
+            "type": 1,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              36,
+              604
+            ],
+            "eventid": 11,
+            "sprite": "images/eh_quit.png",
+            "sprite_w": 98,
+            "sprite_h": 89,
+            "active": 1
+          },
+          {
+            "type": 1,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              152,
+              604
+            ],
+            "eventid": 12,
+            "sprite": "images/eh_save.png",
+            "sprite_w": 98,
+            "sprite_h": 89,
+            "active": 1
+          },
+          {
+            "type": 1,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              250,
+              135
+            ],
+            "eventid": 13,
+            "sprite": "images/eh_right.png",
+            "sprite_w": 62,
+            "sprite_h": 42,
+            "active": 1
+          },
+          {
+            "type": 1,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              51,
+              135
+            ],
+            "eventid": 14,
+            "sprite": "images/eh_left.png",
+            "sprite_w": 62,
+            "sprite_h": 42,
+            "active": 1
+          }
+        ]
+      },
+      {
+        "name": "level_select_edit",
+        "size": [
+          1,
+          1
+        ],
+        "position": [
+          0,
+          0
+        ],
+        "sprite": "images/backgrounds/select_edit.png",
+        "elements": [
+          {
+            "type": 5,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              277,
+              222
+            ],
+            "sprite": "images/lse_thumbnail.png",
+            "sprite_w": 646,
+            "sprite_h": 408,
+            "active": 1
+          },
+          {
+            "type": 5,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              302,
+              -158
+            ],
+            "sprite": "images/lse_selectpipe.png",
+            "sprite_w": 596,
+            "sprite_h": 316,
+            "active": 1
+          },
+          {
+            "type": 2,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              393,
+              68
+            ],
+            "name": "lse_levelname",
+            "sprite": "images/lse_levelname.png",
+            "sprite_w": 414,
+            "sprite_h": 74,
+            "fontsize": 0,
+            "active": 1
+          },
+          {
+            "type": 1,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              947,
+              10
+            ],
+            "eventid": 15,
+            "sprite": "images/lse_left.png",
+            "sprite_w": 228,
+            "sprite_h": 260,
+            "active": 1
+          },
+          {
+            "type": 1,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              25,
+              10
+            ],
+            "eventid": 16,
+            "sprite": "images/lse_right.png",
+            "sprite_w": 228,
+            "sprite_h": 260,
+            "active": 1
+          },
+          {
+            "type": 1,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              -301,
+              485
+            ],
+            "eventid": 17,
+            "sprite": "images/lse_back.png",
+            "sprite_w": 554,
+            "sprite_h": 145,
+            "active": 1
+          },
+          {
+            "type": 1,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              939,
+              485
+            ],
+            "eventid": 18,
+            "sprite": "images/lse_go.png",
+            "sprite_w": 554,
+            "sprite_h": 145,
+            "active": 1
+          },
+          {
+            "type": 1,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              939,
+              305
+            ],
+            "eventid": 19,
+            "sprite": "images/lse_go_2.png",
+            "sprite_w": 554,
+            "sprite_h": 145,
+            "active": 1
+          }
+        ]
+      }
+    ]
+  }
+]

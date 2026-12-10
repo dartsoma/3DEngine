@@ -2,6 +2,7 @@
 #include "simple_json.h"
 #include "simple_logger.h"
 #include <SDL.h>
+#include <stdint.h>
 
 #include "gfc_actions.h"
 #include "gfc_audio.h"
@@ -33,12 +34,17 @@ static int _done = 0;
 static Uint32 frame_delay = 33;
 static float fps = 0;
 static float typedebounce = 0;
+
 void parse_arguments(int argc, char* argv[]);
 void game_frame_delay();
 
 void exitGame() {
     _done = 1;
 }
+
+#define GS_QUIT 0
+#define GS_MENU 1
+#define GS_PLAY 2
 
 int main(int argc, char* argv[]) {
     // local variables
@@ -48,7 +54,7 @@ int main(int argc, char* argv[]) {
     int mousestate;
     Entity* player;
     Sprite* bg;
-    uint8_t paused = 0;
+    uint8_t gamestate = 1;
 
     // initializtion
     parse_arguments(argc, argv);
@@ -71,6 +77,8 @@ int main(int argc, char* argv[]) {
     gf2d_mouse_load("actors/mouse.actor");
 
     entity_manager_init(1000);
+
+    define_windows(&gamestate);
     level_setup();
     level_select("base");
     level_populate();
@@ -79,8 +87,12 @@ int main(int argc, char* argv[]) {
     // GFC_Matrix4 *view = gf3d_vgraphics_get_view_matrix();
     //  main game loop
     //
-
+    toggle_windows("main_menu");
     while (!_done) {
+        if (gamestate == GS_QUIT) {
+            _done = 1;
+            continue;
+        }
         gfc_input_update();
         gf2d_mouse_update();
         gf2d_font_update();
@@ -94,7 +106,7 @@ int main(int argc, char* argv[]) {
 
         deltatime = (current - lastUpdate) / 1000.f;
         deltastep += deltatime;
-        if (!paused) {
+        if (gamestate == GS_PLAY) {
             entity_manager_think();
         }
 
@@ -111,7 +123,7 @@ int main(int argc, char* argv[]) {
 
             update_text(&typedebounce);
             update_windows(gf2d_mouse_get_position(), mousestate); // do all logic
-            if (!paused) {
+            if (gamestate == GS_PLAY) {
                 entity_manager_update();
             }
         }
@@ -126,18 +138,22 @@ int main(int argc, char* argv[]) {
 
         gf3d_vgraphics_render_start();
 
-        entity_manager_draw();
-        level_build();
-
+        if (gamestate == GS_PLAY) {
+            entity_manager_draw();
+            level_build();
+        }
         // delete soon
-        snprintf(name, sizeof(name), "Speed: %f", player_get_speed(player));
-        gf2d_font_draw_line_tag(name, FT_H1, GFC_COLOR_WHITE, gfc_vector2d(10, 10));
+        // snprintf(name, sizeof(name), "Speed: %f", player_get_speed(player));
+        // gf2d_font_draw_line_tag(name, FT_H1, GFC_COLOR_WHITE, gfc_vector2d(10, 10));
         // delete soon
 
         // draw active windows
 
         // window should display mouse
-        gf2d_mouse_draw();
+        update_windows(gf2d_mouse_get_position(), mousestate);
+        if (gamestate == GS_MENU) {
+            gf2d_mouse_draw();
+        }
         gf3d_vgraphics_render_end();
         if (gfc_input_command_down("exit"))
             _done = 1; // exit condition

@@ -1,6 +1,5 @@
 #include "camera_controller.h"
 #include "entity_component.h"
-#include "entity_core.h"
 #include "gfc_color.h"
 #include "gfc_input.h"
 #include "gfc_matrix.h"
@@ -20,11 +19,6 @@ void move_left(Entity* self);
 void move_right(Entity* self);
 void move_forward(Entity* self);
 void move_backward(Entity* self);
-void setup_resource(ResourceComponent* resource);
-void setup_render(RenderComponent* render);
-uint8_t setup_collision(CollisionComponent* collision, RenderComponent* render);
-void setup_kinematics(KinematicsComponent* kinematics);
-void setup_transform(TransformComponent* transform);
 Uint8 player_flag_check(Entity* self, int flag);
 
 void dive(Entity* self);
@@ -34,6 +28,77 @@ void jump(Entity* self);
 void slide(Entity* self);
 
 void brake(Entity* self);
+
+void setup_render(RenderComponent* render) {
+    render->model = model_load("models/dino/dino.model");
+
+    if (!render->model)
+
+        slog("no model");
+
+    gfc_matrix4_identity(render->mat);
+    render->color = GFC_COLOR_WHITE;
+}
+
+uint8_t setup_collision(CollisionComponent* collision, RenderComponent* render) {
+    collision->type = 2;
+    collision->layer = 1;
+    collision->mask = 0;
+
+    collision->capsule = (CapsuleObject*)malloc(sizeof(CapsuleObject));
+    if (!collision->capsule) {
+        slog("Failed to build player casule");
+        return 0;
+    }
+    collision->capsule[0] = entity_capsule_from_bounds(render->model->mesh->bounds);
+    return 1;
+}
+
+void setup_kinematics(KinematicsComponent* kinematics) {
+    kinematics->vel_max = 6;
+    kinematics->acc_max = 1;
+}
+
+void setup_transform(TransformComponent* transform) {
+    transform->scale = gfc_vector3d(1, 1, 1);
+    transform->pos = gfc_vector3d(1, 1, 1);
+    transform->rot = gfc_vector3d(0, 0, 0);
+}
+
+void setup_resource(ResourceComponent* resource) {
+    // Axis
+    resource->a_data = gfc_allocate_array(sizeof(EntityResourceA), 2);
+    resource->a_data[AXIS_MOVE].min = -1;
+    resource->a_data[AXIS_MOVE].max = 1;
+    resource->a_data[AXIS_CAMERA].axis.x = 0;
+    resource->a_data[AXIS_CAMERA].axis.y = (GFC_PI / 6);
+
+    resource->f_data = gfc_allocate_array(sizeof(EntityResourceF), 10);
+    resource->f_data[FLOAT_CAMERADISTANCE].value = 30;
+
+    // setup timers
+
+    resource->f_data[FLOAT_ABILITY_1_TIMER].value = 1;
+    resource->f_data[FLOAT_ABILITY_2_TIMER].value = 1;
+    resource->f_data[FLOAT_ABILITY_3_TIMER].value = 1;
+    resource->f_data[FLOAT_ABILITY_4_TIMER].value = 1;
+    resource->f_data[FLOAT_ABILITY_5_TIMER].value = 1;
+    resource->f_data[FLOAT_BOOST_TIMER].value = EFFECT_DURATION;
+    resource->f_data[FLOAT_SLOW_TIMER].value = EFFECT_DURATION;
+    resource->f_data[FLOAT_JUMPBOOST_TIMER].value = EFFECT_DURATION;
+    resource->f_data[FLOAT_LOWGRAV_TIMER].value = EFFECT_DURATION;
+
+    resource->i_data = gfc_allocate_array(sizeof(EntityResourceI), 2);
+    resource->i_data[INT_PLAYERFLAGS].value = 0;
+    resource->i_data[INT_UNLOCKFLAGS].value = 0;
+
+    // Abilities
+    resource->i_data[INT_UNLOCKFLAGS].value |= FLAG_ABILITY1;
+    resource->i_data[INT_UNLOCKFLAGS].value |= FLAG_ABILITY2;
+    resource->i_data[INT_UNLOCKFLAGS].value |= FLAG_ABILITY3;
+    resource->i_data[INT_UNLOCKFLAGS].value |= FLAG_ABILITY4;
+    resource->i_data[INT_UNLOCKFLAGS].value |= FLAG_ABILITY5;
+}
 
 Entity* player_create() {
     Entity* player;
@@ -79,87 +144,6 @@ Entity* player_create() {
     slog("Player Spawned!");
     entity_set_player_reference(player);
     return player;
-}
-
-void setup_render(RenderComponent* render) {
-    render->model = model_load("models/dino/dino.model");
-
-    if (!render->model)
-
-        slog("no model");
-
-    gfc_matrix4_identity(render->mat);
-    render->color = GFC_COLOR_WHITE;
-}
-
-float player_get_speed(Entity* self) {
-    KinematicsComponent* kinematics = (KinematicsComponent*)entity_get_own_kinematics(self);
-
-    float magnitude = gfc_vector3d_magnitude(kinematics->vel);
-
-    return magnitude;
-}
-
-uint8_t setup_collision(CollisionComponent* collision, RenderComponent* render) {
-    collision->type = 2;
-    collision->layer = 1;
-    collision->mask = 0;
-
-    collision->capsule = (CapsuleObject*)malloc(sizeof(CapsuleObject));
-    if (!collision->capsule) {
-        slog("Failed to build player casule");
-        return 0;
-    }
-    collision->capsule[0] = entity_capsule_from_bounds(render->model->mesh->bounds);
-    return 1;
-}
-
-void setup_kinematics(KinematicsComponent* kinematics) {
-    kinematics->vel_max = 6;
-    kinematics->acc_max = 1;
-}
-
-void setup_transform(TransformComponent* transform) {
-    transform->scale = gfc_vector3d(1, 1, 1);
-    transform->pos = gfc_vector3d(1, 1, 1);
-    transform->rot = gfc_vector3d(0, 0, 0);
-}
-
-void setup_resource(ResourceComponent* resource) {
-    // Axis
-    resource->a_data = gfc_allocate_array(sizeof(EntityResourceA), 3);
-    resource->a_data[AXIS_MOVE].min = -1;
-    resource->a_data[AXIS_MOVE].max = 1;
-    resource->a_data[AXIS_PREVMOVE].min = -1;
-    resource->a_data[AXIS_PREVMOVE].max = 1;
-    resource->a_data[AXIS_CAMERA].axis.x = 0;
-    resource->a_data[AXIS_CAMERA].axis.y = (GFC_PI / 6);
-
-    resource->f_data = gfc_allocate_array(sizeof(EntityResourceF), 10);
-    resource->f_data[FLOAT_CAMERADISTANCE].value = 30;
-
-    // setup timers
-
-    resource->f_data[FLOAT_ABILITY_1_TIMER].value = 1;
-    resource->f_data[FLOAT_ABILITY_2_TIMER].value = 1;
-    resource->f_data[FLOAT_ABILITY_3_TIMER].value = 1;
-    resource->f_data[FLOAT_ABILITY_4_TIMER].value = 1;
-    resource->f_data[FLOAT_ABILITY_5_TIMER].value = 1;
-    resource->f_data[FLOAT_BOOST_TIMER].value = EFFECT_DURATION;
-    resource->f_data[FLOAT_SLOW_TIMER].value = EFFECT_DURATION;
-    resource->f_data[FLOAT_JUMPBOOST_TIMER].value = EFFECT_DURATION;
-    resource->f_data[FLOAT_LOWGRAV_TIMER].value = EFFECT_DURATION;
-
-    resource->i_data = gfc_allocate_array(sizeof(EntityResourceI), 2);
-    resource->i_data[INT_PLAYERFLAGS].value = 0;
-    resource->i_data[INT_UNLOCKFLAGS].value = 0;
-
-    // Abilities
-    resource->i_data[INT_UNLOCKFLAGS].value |= FLAG_ABILITY1;
-    resource->i_data[INT_UNLOCKFLAGS].value |= FLAG_ABILITY2;
-    resource->i_data[INT_UNLOCKFLAGS].value |= FLAG_ABILITY3;
-    resource->i_data[INT_UNLOCKFLAGS].value |= FLAG_ABILITY4;
-    resource->i_data[INT_UNLOCKFLAGS].value |= FLAG_ABILITY5;
 }
 
 void player_free(Entity* self) {
@@ -320,7 +304,7 @@ void player_update(Entity* self) {
         g *= FASTFALL_MULT;
     if (resource->f_data[FLOAT_LOWGRAV_TIMER].value > 0)
         g *= LOWGRAV_MULT;
-    kinematics_fall(kinematics, g);
+
     kinematics_fall(kinematics, g);
     kinematics_accelerate(kinematics);
     kinematics_velocity(kinematics);
@@ -373,6 +357,14 @@ void player_draw(Entity* self) {
     gfc_matrix4_from_vectors(render->mat, transform->pos, transform->rot, transform->scale);
     gf3d_model_queue_render(render->model, render->mat, render->color);
     return;
+}
+
+float player_get_speed(Entity* self) {
+    KinematicsComponent* kinematics = (KinematicsComponent*)entity_get_own_kinematics(self);
+
+    float magnitude = gfc_vector3d_magnitude(kinematics->vel);
+
+    return magnitude;
 }
 
 void dive(Entity* self) {

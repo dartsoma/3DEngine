@@ -2,6 +2,8 @@
 #define __PLAYER_H__
 
 #include <stdint.h>
+#include "entity_core.h"
+
 #define EFFECT_BOOST 1
 #define EFFECT_FAKEBOOST 2
 #define EFFECT_JUMPBOOST 3
@@ -16,8 +18,7 @@
 #define LOWGRAV_MULT 0.35f
 
 #define AXIS_MOVE 0
-#define AXIS_PREVMOVE 1
-#define AXIS_CAMERA 2
+#define AXIS_CAMERA 1
 
 #define FLOAT_CAMERADISTANCE 0
 #define FLOAT_ABILITY_1_TIMER 1 // JUMP
@@ -50,8 +51,6 @@
 #define FASTFALL_SPEED 14.0f // instant speed
 
 #define CAPSULE_MAIN 0
-
-#include "entity_core.h"
 
 Entity* player_create();
 

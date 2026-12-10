@@ -4,6 +4,7 @@
 #include "gfc_input.h"
 #include "gf2d_font.h"
 #include "ui_core.h"
+#include <string.h>
 
 // ** //
 
@@ -18,25 +19,31 @@ W_Element** ui; // stores all window references
 Uint8 istyping;
 W_TextArea* typingarea;
 GFC_HashMap* hash;
+GFC_HashMap* label_hash;
 GFC_Color base;
+uint8_t* gs;
 
 // Reads json and populates ui elements
 
-void define_windows() {
+void define_windows(uint8_t* gamestate) {
     SJson *json, *win;
     int i, c, j, k;
 
-    json = sj_load("./def/ui.def");
+    gs = gamestate;
+
+    json = sj_load("./def/.ui");
 
     if (!json) {
-        slog("bad ui.def");
+        slog("bad ui def");
         return;
     }
+
     base = GFC_COLOR_WHITE;
     json = sj_object_get_value(json, "ui");
     c = sj_array_get_count(json);
     win_count = c;
     hash = gfc_hashmap_new();
+    label_hash = gfc_hashmap_new();
     ui = (W_Element**)malloc(sizeof(W_Element*) * c);
     typingarea = NULL;
     for (i = 0; i < c; i++) {
@@ -197,8 +204,19 @@ W_Element* create_container(SJson* j, W_Element* parent) {
 
 // label updates itself
 
+void submit_text(Uint8 id) {
+    switch (id) {
+        case 0:
+            break;
+    }
+
+    return;
+}
+
 void update_text(float* debounce) {
     if (*debounce > 0)
+        return;
+    if (!typingarea)
         return;
 
     int i;
@@ -252,7 +270,7 @@ void update_text(float* debounce) {
 
 // Reads json and populates ui elements
 
-void update_container(W_Element* w, GFC_Circle* click_loc, Uint8* clicking, Uint8* gamestate) {
+void update_container(W_Element* w, GFC_Circle* click_loc, int mousestate) {
     int i;
 
     W_Window* win = (W_Window*)w->data;
@@ -263,69 +281,89 @@ void update_container(W_Element* w, GFC_Circle* click_loc, Uint8* clicking, Uint
 
         switch (win->objs[i]->type) {
             case 1: {
-                case 2: {
-                    W_Label* la = (W_Label*)win->objs[i]->data;
-                    GFC_Vector2D position = gfc_vector2d(0, 0);
-                    position.x = win->position.x + la->pos.x;
-                    position.y = win->position.y + la->pos.y;
+                W_Button* butt = (W_Button*)win->objs[i]->data;
 
-                    // background
-                    if (la->sprite) {
-                        gf2d_sprite_render(
-                            la->sprite, position, &la->size, NULL, NULL, NULL, &base, NULL, 0);
+                GFC_Vector2D position = gfc_vector2d(0, 0);
+                position.x = win->position.x + butt->pos.x;
+                position.y = win->position.y + butt->pos.y;
+                GFC_Rect box = gfc_rect(position.x, position.y, butt->dim.x, butt->dim.y);
+
+                if (mousestate & 1) {
+                    if (gfc_circle_rect_overlap(*click_loc, box)) {
+                        event_activate(butt->eventId);
                     }
-                    update_label(la);
-                    font_draw_test(la->text, la->f_size, base, position);
-
-                    break;
                 }
 
-                case 3: {
-                    W_TextArea* ta = (W_TextArea*)win->objs[i]->data;
-
-                    GFC_Vector2D position = gfc_vector2d(0, 0);
-                    position.x = win->position.x + ta->pos.x;
-                    position.y = win->position.y + ta->pos.y;
-                    GFC_Rect box = gfc_rect(position.x, position.y, ta->dim.x, ta->dim.y);
-
-                    if (ta->sprite) {
-                        gf2d_sprite_render(
-                            ta->sprite, position, &ta->size, NULL, NULL, NULL, &base, NULL, 0);
-                    }
-
-                    if (*clicking) {
-                        if (gfc_circle_rect_overlap(*click_loc, box)) {
-                            typingarea = ta;
-                            istyping = 1;
-                        }
-                    }
-                    if (strlen(ta->text) > 0) {
-                        font_draw_test(ta->text, ta->f_size, base, position);
-                    } else {
-                        font_draw_test(ta->placeholder, ta->f_size, base, position);
-                    }
-                    break;
+                if (butt->sprite) {
+                    gf2d_sprite_draw(
+                        butt->sprite, position, &butt->size, NULL, NULL, NULL, &base, NULL, 0);
                 }
 
-                case 4: {
-                    update_container(win->objs[i], click_loc, clicking, gamestate);
-                    break;
+                break;
+            }
+
+            case 2: {
+                W_Label* la = (W_Label*)win->objs[i]->data;
+                GFC_Vector2D position = gfc_vector2d(0, 0);
+                position.x = win->position.x + la->pos.x;
+                position.y = win->position.y + la->pos.y;
+
+                // background
+                if (la->sprite) {
+                    gf2d_sprite_draw(
+                        la->sprite, position, &la->size, NULL, NULL, NULL, &base, NULL, 0);
                 }
-                case 5: {
-                    W_Image* img = (W_Image*)win->objs[i]->data;
 
-                    // show text at font size at location in regards to size
-                    GFC_Vector2D position = gfc_vector2d(0, 0);
-                    position.x = win->position.x + img->pos.x;
-                    position.y = win->position.y + img->pos.y;
+                gf2d_font_draw_line_tag(la->text, la->f_size, base, position);
 
-                    // background
-                    if (img->sprite) {
-                        gf2d_sprite_render(
-                            img->sprite, position, &img->size, NULL, NULL, NULL, &base, NULL, 0);
+                break;
+            }
+
+            case 3: {
+                W_TextArea* ta = (W_TextArea*)win->objs[i]->data;
+
+                GFC_Vector2D position = gfc_vector2d(0, 0);
+                position.x = win->position.x + ta->pos.x;
+                position.y = win->position.y + ta->pos.y;
+                GFC_Rect box = gfc_rect(position.x, position.y, ta->dim.x, ta->dim.y);
+
+                if (ta->sprite) {
+                    gf2d_sprite_draw(
+                        ta->sprite, position, &ta->size, NULL, NULL, NULL, &base, NULL, 0);
+                }
+
+                if (mousestate & 1) {
+                    if (gfc_circle_rect_overlap(*click_loc, box)) {
+                        typingarea = ta;
+                        istyping = 1;
                     }
-                    break;
                 }
+                if (strlen(ta->text) > 0) {
+                    gf2d_font_draw_line_tag(ta->text, ta->f_size, base, position);
+                } else {
+                    gf2d_font_draw_line_tag(ta->placeholder, ta->f_size, base, position);
+                }
+                break;
+            }
+
+            case 4: {
+                update_container(win->objs[i], click_loc, mousestate);
+                break;
+            }
+            case 5: {
+                W_Image* img = (W_Image*)win->objs[i]->data;
+
+                // show text at font size at location in regards to size
+                GFC_Vector2D position = gfc_vector2d(0, 0);
+                position.x = win->position.x + img->pos.x;
+                position.y = win->position.y + img->pos.y;
+
+                // background
+                if (img->sprite) {
+                    gf2d_sprite_draw(
+                        img->sprite, position, &img->size, NULL, NULL, NULL, &base, NULL, 0);
+                }
+                break;
             }
         }
     }
@@ -335,305 +373,37 @@ W_Element* get_window(const char* name) {
     return gfc_hashmap_get(hash, name);
 }
 
-void event_activate(Uint8 id, Uint8* gamestate) {
+void event_activate(Uint8 id) {
     switch (id) {
         case 0:
             // do nothing
             break;
-
         case 1:
-            // exit game
-            *gamestate = 0;
+            *gs = 0;
             break;
-
         case 2:
-            // turn off main menu and boot up game
-
-            toggle_windows("mainmenu");
-            toggle_windows("mapselect");
-            *gamestate = 2;
+            toggle_windows("main_menu");
+            toggle_windows("level_select");
             break;
-
         case 3:
-            toggle_windows("mainmenu");
-            toggle_windows("shop");
-            toggle_windows("shop_weapon");
-            *gamestate = 3;
+            toggle_windows("main_menu");
+            toggle_windows("level_select_edit");
             break;
-
-        case 4:
-            toggle_windows("mainmenu");
-            toggle_windows("editor");
-            load_editor();
-            *gamestate = 6;
-            break;
-
-        case 5: {
-            W_Element* el = gfc_hashmap_get(hash, "editor");
-            W_Window* win = (W_Window*)el->data;
-
-            GFC_Vector2D vec;
-
-            for (int i = 0; i < win->obj_count; i++) {
-                if (win->objs[i]->type != 3)
-                    continue;
-
-                W_TextArea* ta = (W_TextArea*)win->objs[i]->data;
-
-                if (ta->id == 1) {
-                    vec.x = atof(ta->text);
-                    strcpy(ta->text, "");
-                    continue;
-                }
-
-                if (ta->id == 2) {
-                    vec.y = atof(ta->text);
-                    strcpy(ta->text, "");
-                    break;
-                }
-            }
-
-            spawn_prop(vec);
-
-            break;
-        }
-
-        // Save Button
-        case 6: {
-            W_Element* el = gfc_hashmap_get(hash, "ed_popup");
-            el->active = 1;
-
-            break;
-        }
-
-        // Delete all Button
-        case 7:
-
-            delete_all();
-
-            break;
-        // Confirm Button
-        case 8: {
-            W_Element* el = gfc_hashmap_get(hash, "ed_popup");
-            W_Window* win = (W_Window*)el->data;
-
-            el->active = 0;
-
-            LevelBase* base;
-            base = (LevelBase*)malloc(sizeof(LevelBase));
-
-            for (int i = 0; i < win->obj_count; i++) {
-                if (win->objs[i]->type != 3)
-                    continue;
-
-                W_TextArea* ta = (W_TextArea*)win->objs[i]->data;
-
-                switch (ta->id) {
-                    case 3:
-                        strcpy(base->name, ta->text);
-                        strcpy(ta->text, "");
-                        break;
-                    case 4:
-                        strcpy(base->imagepath, ta->text);
-                        strcpy(ta->text, "");
-                        break;
-                    case 5:
-                        base->width = atoi(ta->text);
-                        strcpy(ta->text, "");
-                        break;
-                    case 6:
-                        base->height = atoi(ta->text);
-                        strcpy(ta->text, "");
-                        break;
-                }
-
-                if (ta->id == 6) {
-                    break;
-                }
-            }
-
-            save_level(base);
-
-            break;
-        }
-        // Cancel Button
-        case 9: {
-            W_Element* el = gfc_hashmap_get(hash, "ed_popup");
-            W_Window* win = (W_Window*)el->data;
-
-            el->active = 0;
-
-            for (int i = 0; i < win->obj_count; i++) {
-                if (win->objs[i]->type != 3)
-                    continue;
-
-                W_TextArea* ta = (W_TextArea*)win->objs[i]->data;
-
-                switch (ta->id) {
-                    case 3:
-                        strcpy(ta->text, "");
-                        break;
-                    case 4:
-                        strcpy(ta->text, "");
-                        break;
-                    case 5:
-                        strcpy(ta->text, "");
-                        break;
-                    case 6:
-                        strcpy(ta->text, "");
-                        break;
-                }
-
-                if (ta->id == 3) {
-                    break;
-                }
-            }
-        }
-
-        // Cycle Left
-        case 10:
-
-            prop_cycle_l();
-
-        // Cycle Right
-        case 11:
-
-            prop_cycle_r();
-
-            break;
-
-        case 12:
-
-            toggle_windows("shop_weapon");
-            toggle_windows("shop_perk");
-            break;
-
-        case 13:
-
-            toggle_windows("shop_perk");
-            toggle_windows("shop_weapon");
-
-            break;
-
-        case 34:
-            select_next_map();
-            break;
-
-        case 35:
-            select_previous_map();
-            break;
-
-        case 36:
-            // build level
-            // spawn player and start game
-            break;
-
-        case 38:
-
-            select_next_gun(0);
-
-            break;
-
-        case 37:
-
-            select_previous_gun(0);
-            break;
-
-        case 40:
-
-            select_next_gun(1);
-            break;
-
-        case 39:
-
-            select_previous_gun(1);
-            break;
-
-        case 42:
-            select_next_melee();
-            break;
-
-        case 41:
-            select_previous_melee();
-            break;
-
-        case 44:
-            select_next_passive();
-
-            break;
-
-        case 43:
-            select_previous_passive();
-
-            break;
-
-        case 46:
-
-            select_next_active();
-
-            break;
-
-        case 45:
-
-            select_previous_active();
-            break;
-
-        case 47:
-            set_game_options(0);
-            break;
-        case 48:
-            set_game_options(1);
-            break;
-        case 49:
-            set_game_options(2);
-            break;
-        case 50:
-            set_game_options(3);
-            break;
-        case 51:
-            set_game_options(4);
-            break;
-        case 52:
-            select_next_track();
-            break;
-        case 53:
-            select_previous_track();
-            break;
-        default:
-            if (id > 13 && id < 24) {
-                if (get_money() >= 100) {
-                    remove_money(100);
-                    unlock_weapon(id - 13);
-                    save_data();
-                }
-            }
-            if (id > 23 && id < 29) {
-                if (get_money() >= 100) {
-                    remove_money(100);
-                    unlock_passive(id - 23);
-                    save_data();
-                }
-            }
-            if (id > 28 && id < 34) {
-                if (get_money() >= 100) {
-                    remove_money(100);
-                    unlock_active(id - 28);
-                    save_data();
-                }
-            }
-
-            break;
+        case 6:
+            toggle_windows("level_select");
+            toggle_windows("main_menu");
+        case 17:
+            toggle_windows("level_select_edit");
+            toggle_windows("main_menu");
     }
 }
 
 void update_windows(GFC_Vector2D mouse_pos, int mousestate) {
     int i, j;
-    Uint8 clicking = click_status();
 
-    GFC_Vector2D mouse_loc = absolute_mouse_pos();
-    GFC_Circle click_loc = gfc_circle(mouse_loc.x, mouse_loc.y, 10.0f);
+    GFC_Circle click_loc = gfc_circle(mouse_pos.x, mouse_pos.y, 10.0f);
 
-    if (clicking == 1) {
+    if (mousestate &= 1) {
         typingarea = NULL;
         istyping = 0;
     }
@@ -644,6 +414,8 @@ void update_windows(GFC_Vector2D mouse_pos, int mousestate) {
         W_Window* win = (W_Window*)ui[i]->data;
 
         for (j = 0; j < win->obj_count; j++) {
+            if (!win->objs[j])
+                continue;
             if (!win->objs[j]->active)
                 continue;
 
@@ -655,9 +427,13 @@ void update_windows(GFC_Vector2D mouse_pos, int mousestate) {
                     position.x = win->position.x + butt->pos.x;
                     position.y = win->position.y + butt->pos.y;
                     GFC_Rect box = gfc_rect(position.x, position.y, butt->dim.x, butt->dim.y);
-
+                    if (mousestate & 1) {
+                        if (gfc_circle_rect_overlap(click_loc, box)) {
+                            event_activate(butt->eventId);
+                        }
+                    }
                     if (butt->sprite) {
-                        gf2d_sprite_render(
+                        gf2d_sprite_draw(
                             butt->sprite, position, &butt->size, NULL, NULL, NULL, &base, NULL, 0);
                     }
 
@@ -674,11 +450,9 @@ void update_windows(GFC_Vector2D mouse_pos, int mousestate) {
 
                     // background
                     if (la->sprite) {
-                        gf2d_sprite_render(
+                        gf2d_sprite_draw(
                             la->sprite, position, &la->size, NULL, NULL, NULL, &base, NULL, 0);
                     }
-
-                    update_label(la);
 
                     // display text
                     // fix font
@@ -696,13 +470,13 @@ void update_windows(GFC_Vector2D mouse_pos, int mousestate) {
                     GFC_Rect box = gfc_rect(position.x, position.y, ta->dim.x, ta->dim.y);
 
                     if (ta->sprite) {
-                        gf2d_sprite_render(
+                        gf2d_sprite_draw(
                             ta->sprite, position, &ta->size, NULL, NULL, NULL, &base, NULL, 0);
                     }
 
                     // display text
 
-                    if (clicking) {
+                    if (mousestate & 1) {
                         if (gfc_circle_rect_overlap(click_loc, box)) {
                             typingarea = ta;
                             istyping = 1;
@@ -710,16 +484,16 @@ void update_windows(GFC_Vector2D mouse_pos, int mousestate) {
                     }
 
                     if (strlen(ta->text) > 0) {
-                        font_draw_test(ta->text, ta->f_size, base, position);
+                        gf2d_font_draw_line_tag(ta->text, ta->f_size, base, position);
                     } else {
-                        font_draw_test(ta->placeholder, ta->f_size, base, position);
+                        gf2d_font_draw_line_tag(ta->placeholder, ta->f_size, base, position);
                     }
 
                     break;
                 }
 
                 case 4: {
-                    update_container(win->objs[j], &click_loc, &clicking, gamestate);
+                    update_container(win->objs[j], &click_loc, mousestate);
                     break;
                 }
                 case 5: {
@@ -732,7 +506,7 @@ void update_windows(GFC_Vector2D mouse_pos, int mousestate) {
 
                     // background
                     if (img->sprite) {
-                        gf2d_sprite_render(
+                        gf2d_sprite_draw(
                             img->sprite, position, &img->size, NULL, NULL, NULL, &base, NULL, 0);
                     }
                     break;
@@ -774,7 +548,7 @@ W_Element* create_image(SJson* j, W_Element* parent) {
     img->dim.x = framewidth;
     img->dim.y = frameheight;
 
-    img->sprite = gf2d_sprite_load_all(gamesprite, framewidth, frameheight, 1, 0);
+    img->sprite = gf2d_sprite_load(gamesprite, framewidth, frameheight, 0);
 
     return ele;
 }
@@ -812,12 +586,7 @@ W_Element* create_button(SJson* j, W_Element* parent) {
     butt->dim.x = framewidth;
     butt->dim.y = frameheight;
 
-    if (butt->eventId > 13 && butt->eventId < 34) {
-        butt->sprite = gf2d_sprite_load_all(gamesprite, framewidth, frameheight, 2, 0);
-        return ele;
-    }
-
-    butt->sprite = gf2d_sprite_load_all(gamesprite, framewidth, frameheight, 1, 0);
+    butt->sprite = gf2d_sprite_load(gamesprite, framewidth, frameheight, 0);
 
     return ele;
 }
@@ -861,13 +630,16 @@ W_Element* create_textarea(SJson* j, W_Element* parent) {
     ta->dim.x = framewidth;
     ta->dim.y = frameheight;
 
-    ta->sprite = gf2d_sprite_load_all(gamesprite, framewidth, frameheight, 1, 0);
+    ta->sprite = gf2d_sprite_load(gamesprite, framewidth, frameheight, 0);
 
     return ele;
 }
 
 void toggle_windows(char* w) {
     W_Element* win = (gfc_hashmap_get(hash, w));
+
+    if (!win)
+        return;
 
     if (win->active) {
         win->active = 0;
@@ -882,7 +654,10 @@ W_Element* create_label(SJson* j, W_Element* parent) {
     int framewidth, frameheight;
     W_Label* la /* ha */ = (W_Label*)malloc(sizeof(W_Label));
     W_Element* ele = (W_Element*)malloc(sizeof(W_Element));
-    la->text[0] = '\0';
+
+    memset(la->name, 0, 255);
+    la->name[0] = '\0';
+
     ele->data = (W_Label*)la;
     ele->parent = parent;
 
@@ -900,13 +675,20 @@ W_Element* create_label(SJson* j, W_Element* parent) {
     value = sj_array_get_nth(value, 1);
     sj_get_float_value(value, &la->pos.y);
 
+    strcat(la->name, sj_object_get_string(j, "name"));
+
+    if (strlen(la->name) == 0) {
+        free(la);
+        free(ele);
+        return NULL;
+    }
+
+    gfc_hashmap_insert(label_hash, la->name, la);
+
     strcpy(gamesprite, sj_object_get_string(j, "sprite"));
-    if (sj_object_get_string(j, "text") != NULL)
-        strcpy(la->text, sj_object_get_string(j, "text"));
 
     sj_object_get_uint8(j, "fontsize", &la->f_size);
     sj_object_get_uint8(j, "type", &ele->type);
-    sj_object_get_uint8(j, "id", &la->id);
     sj_object_get_int(j, "sprite_h", &frameheight);
     sj_object_get_int(j, "sprite_w", &framewidth);
     sj_object_get_uint8(j, "active", &ele->active);
@@ -914,7 +696,7 @@ W_Element* create_label(SJson* j, W_Element* parent) {
     la->dim.x = framewidth;
     la->dim.y = frameheight;
 
-    la->sprite = gf2d_sprite_load_all(gamesprite, framewidth, frameheight, 1, 0);
+    la->sprite = gf2d_sprite_load(gamesprite, framewidth, frameheight, 0);
 
     return ele;
 }
@@ -980,6 +762,17 @@ void free_window(W_Element* w) {
     free(w);
 }
 
+void hook_label(char* label_name, char* text) {
+    if (!label_name || !text)
+        return;
+    if (strlen(label_name) == 0)
+        return;
+
+    W_Label* la = gfc_hashmap_get(label_hash, label_name);
+
+    la->text = text;
+}
+
 void clean_ui() {
     int i;
 
@@ -988,5 +781,6 @@ void clean_ui() {
     }
     // free everything after game ends
     gfc_hashmap_free(hash);
+    gfc_hashmap_free(label_hash);
     free(ui);
 }
