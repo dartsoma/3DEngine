@@ -1,3 +1,4 @@
+#include "gfc_color.h"
 #include "simple_logger.h"
 #include "gfc_shape.h"
 #include "gfc_vector.h"
@@ -120,10 +121,10 @@ void define_windows(uint8_t* gamestate) {
                 default:
                     break;
             }
-            slog("Entity %d complete", j);
+            // slog("Entity %d complete", j);
         }
         ui[i] = element;
-        slog("Window %d complete", i);
+        // slog("Window %d complete", i);
     }
     sj_free(json);
 }
@@ -196,7 +197,7 @@ W_Element* create_container(SJson* j, W_Element* parent) {
             default:
                 break;
         }
-        slog("Sub Entity %d from %s complete", i, cont->name);
+        // slog("Sub Entity %d from %s complete", i, cont->name);
     }
 
     return element;
@@ -314,7 +315,7 @@ void update_container(W_Element* w, GFC_Circle* click_loc, int mousestate) {
                         la->sprite, position, &la->size, NULL, NULL, NULL, &base, NULL, 0);
                 }
 
-                gf2d_font_draw_line_tag(la->text, la->f_size, base, position);
+                gf2d_font_draw_line_tag(la->text, la->f_size, la->color, position);
 
                 break;
             }
@@ -698,6 +699,8 @@ W_Element* create_label(SJson* j, W_Element* parent) {
 
     la->sprite = gf2d_sprite_load(gamesprite, framewidth, frameheight, 0);
 
+    la->color = GFC_COLOR_WHITE;
+
     return ele;
 }
 
@@ -771,6 +774,18 @@ void hook_label(char* label_name, char* text) {
     W_Label* la = gfc_hashmap_get(label_hash, label_name);
 
     la->text = text;
+    slog("Hooked label the current output is %s", la->text);
+}
+
+void color_label(char* label_name, GFC_Color color) {
+    if (!label_name)
+        return;
+    if (strlen(label_name) == 0)
+        return;
+
+    W_Label* la = gfc_hashmap_get(label_hash, label_name);
+
+    la->color = color;
 }
 
 void clean_ui() {

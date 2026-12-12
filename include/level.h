@@ -70,4 +70,10 @@ void level_select(const char* name);
 
 void level_clamp_bounds(GFC_Vector3D* vec);
 
+void level_select_id(uint32_t id);
+
+void level_next();
+
+void level_prev();
+
 #endif

@@ -4,6 +4,7 @@
  @note each window will have its own blueprint in json
  **/
 
+#include "gfc_color.h"
 #include "gfc_vector.h"
 #include "gf2d_sprite.h"
 #include "gfc_shape.h"
@@ -47,6 +48,7 @@ typedef struct {
     GFC_Vector2D pos;
     GFC_Vector2D size;
     GFC_Vector2D dim;
+    GFC_Color color;
     Sprite* sprite;
     char* text;
     char name[255];
@@ -102,6 +104,8 @@ W_Element* create_textarea(SJson* j, W_Element* parent);
 W_Element* create_label(SJson* j, W_Element* parent);
 
 void hook_label(char* label_name, char* text);
+
+void color_label(char* label_name, GFC_Color color);
 
 void clean_ui();
 

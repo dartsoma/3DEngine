@@ -144,16 +144,18 @@ int main(int argc, char* argv[]) {
         }
         // delete soon
         // snprintf(name, sizeof(name), "Speed: %f", player_get_speed(player));
-        // gf2d_font_draw_line_tag(name, FT_H1, GFC_COLOR_WHITE, gfc_vector2d(10, 10));
+
         // delete soon
 
         // draw active windows
 
         // window should display mouse
         update_windows(gf2d_mouse_get_position(), mousestate);
+        gf2d_font_draw_line_tag("hello", 7, GFC_COLOR_BLACK, gfc_vector2d(393, 68));
         if (gamestate == GS_MENU) {
             gf2d_mouse_draw();
         }
+
         gf3d_vgraphics_render_end();
         if (gfc_input_command_down("exit"))
             _done = 1; // exit condition

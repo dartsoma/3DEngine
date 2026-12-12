@@ -103,7 +103,7 @@
           0,
           0
         ],
-        "sprite": "images/backgrounds/select.png",
+        "sprite": "images/backgrounds/menu.png",
         "elements": [
           {
             "type": 5,
@@ -149,7 +149,7 @@
             "sprite": "images/ls_levelname.png",
             "sprite_w": 414,
             "sprite_h": 74,
-            "fontsize": 0,
+            "fontsize": 2,
             "active": 1
           },
           {
@@ -716,7 +716,7 @@
           0,
           0
         ],
-        "sprite": "images/backgrounds/select_edit.png",
+        "sprite": "images/backgrounds/menu.png",
         "elements": [
           {
             "type": 5,

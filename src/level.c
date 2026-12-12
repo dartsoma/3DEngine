@@ -15,15 +15,17 @@
 #include "simple_json.h"
 
 #include "simple_logger.h"
+#include "ui_core.h"
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 typedef struct {
     GFC_HashMap* level_hash;
     uint32_t level_count;
     Level* level_list;
     char current_level[255];
-
+    uint32_t current_level_id;
 } LevelManager;
 
 LevelManager level_manager = {0};
@@ -190,9 +192,18 @@ uint8_t level_setup() {
         gfc_hashmap_insert(level_manager.level_hash, level_manager.level_list[i].name, index);
     }
 
+    if (level_manager.level_count > 0) {
+        if (strlen(level_manager.level_list[0].name) > 0) {
+            strcpy(level_manager.current_level, level_manager.level_list[0].name);
+        }
+    }
+    hook_label("ls_levelname", level_manager.current_level);
+    hook_label("lse_levelname", level_manager.current_level);
+
     sj_free(json);
     slog("levels loaded");
     atexit(level_clear);
+
     return 0;
 }
 
@@ -437,4 +448,41 @@ void level_select(const char* name) {
     strncpy(level_manager.current_level, name, sizeof(level_manager.current_level) - 1);
 
     level_manager.current_level[sizeof(level_manager.current_level) - 1] = '\0';
+}
+
+void level_select_id(uint32_t id) {
+    // no bounds checking -- if problem im screwed
+
+    strncpy(level_manager.current_level,
+            level_manager.level_list[id].name,
+            sizeof(level_manager.current_level) - 1);
+
+    level_manager.current_level[sizeof(level_manager.current_level) - 1] = '\0';
+}
+
+void level_next() {
+    if (level_get_count() == 0)
+        return;
+
+    if (level_manager.current_level_id == level_get_count() - 1) {
+        level_manager.current_level_id = 0;
+        return;
+    } else {
+        level_manager.current_level_id++;
+    }
+
+    level_select_id(level_manager.current_level_id);
+}
+
+void level_prev() {
+    if (level_get_count() == 0)
+        return;
+
+    if (level_manager.current_level_id == 0) {
+        level_manager.current_level_id = level_get_count() - 1;
+    } else {
+        level_manager.current_level_id++;
+    }
+
+    level_select_id(level_manager.current_level_id);
 }
