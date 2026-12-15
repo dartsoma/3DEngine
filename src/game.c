@@ -81,8 +81,6 @@ int main(int argc, char* argv[]) {
     define_windows(&gamestate);
     level_setup();
     level_select("base");
-    level_populate();
-    player = player_create();
 
     // GFC_Matrix4 *view = gf3d_vgraphics_get_view_matrix();
     //  main game loop
@@ -151,7 +149,7 @@ int main(int argc, char* argv[]) {
 
         // window should display mouse
         update_windows(gf2d_mouse_get_position(), mousestate);
-        gf2d_font_draw_line_tag("hello", 7, GFC_COLOR_BLACK, gfc_vector2d(393, 68));
+        // gf2d_font_draw_line_tag("hello", 1, GFC_COLOR_BLACK, gfc_vector2d(393, 68));
         if (gamestate == GS_MENU) {
             gf2d_mouse_draw();
         }

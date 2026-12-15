@@ -1,10 +1,13 @@
 #include "gfc_color.h"
 #include "simple_logger.h"
+#include "player.h"
 #include "gfc_shape.h"
 #include "gfc_vector.h"
 #include "gfc_input.h"
 #include "gf2d_font.h"
 #include "ui_core.h"
+#include "level.h"
+#include <stdint.h>
 #include <string.h>
 
 // ** //
@@ -379,6 +382,9 @@ void event_activate(Uint8 id) {
         case 0:
             // do nothing
             break;
+        // Transition Buttons
+        //
+        //
         case 1:
             *gs = 0;
             break;
@@ -393,9 +399,40 @@ void event_activate(Uint8 id) {
         case 6:
             toggle_windows("level_select");
             toggle_windows("main_menu");
+            break;
+
+            // Action Buttons
+            //
+            //
+        case 7:
+            toggle_windows("level_select");
+            level_populate();
+            Entity* player;
+            player = player_create();
+            *gs = 2;
+            break;
+        case 4:
+            // left means right and right means left
+            // i messed up
+            level_next();
+            break;
+
+        case 5:
+            level_prev();
+            break;
+
+        case 15:
+            level_next();
+            break;
+
+        case 16:
+            level_prev();
+            break;
+
         case 17:
             toggle_windows("level_select_edit");
             toggle_windows("main_menu");
+            break;
     }
 }
 
@@ -457,8 +494,8 @@ void update_windows(GFC_Vector2D mouse_pos, int mousestate) {
 
                     // display text
                     // fix font
-                    // font_draw_test(la->text, la->f_size, base, position);
 
+                    gf2d_font_draw_line_tag(la->text, la->f_size, la->color, position);
                     break;
                 }
 
@@ -689,6 +726,17 @@ W_Element* create_label(SJson* j, W_Element* parent) {
     strcpy(gamesprite, sj_object_get_string(j, "sprite"));
 
     sj_object_get_uint8(j, "fontsize", &la->f_size);
+
+    uint8_t color = 0; // white default
+
+    sj_object_get_uint8(j, "b/w", &color);
+
+    if (color == 1) {
+        la->color = GFC_COLOR_BLACK;
+    } else {
+        la->color = GFC_COLOR_WHITE;
+    }
+
     sj_object_get_uint8(j, "type", &ele->type);
     sj_object_get_int(j, "sprite_h", &frameheight);
     sj_object_get_int(j, "sprite_w", &framewidth);
@@ -698,8 +746,6 @@ W_Element* create_label(SJson* j, W_Element* parent) {
     la->dim.y = frameheight;
 
     la->sprite = gf2d_sprite_load(gamesprite, framewidth, frameheight, 0);
-
-    la->color = GFC_COLOR_WHITE;
 
     return ele;
 }

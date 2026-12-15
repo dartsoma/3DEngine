@@ -28,6 +28,7 @@ typedef struct {
     GFC_Vector2D center;
     float drawOrder;
     GFC_Vector3D padding;
+    float _pad[8];
 } SpriteUBO;
 
 typedef struct {

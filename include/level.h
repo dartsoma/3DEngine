@@ -7,11 +7,17 @@
 #include <stdint.h>
 
 typedef struct {
+    // for editor only
+    Model* model;
+    char modelpath[255];
+    char name[255];
+    GFC_Matrix4 mat;
+    GFC_Color color;
+    //
     uint8_t type; // 255 unique entity types; dont need more than that
     GFC_Vector3D pos;
     GFC_Vector3D rot;
     GFC_Vector3D scale;
-
 } EntityRegistry;
 
 typedef struct {
@@ -75,5 +81,7 @@ void level_select_id(uint32_t id);
 void level_next();
 
 void level_prev();
+
+Level* level_export(const char* l);
 
 #endif

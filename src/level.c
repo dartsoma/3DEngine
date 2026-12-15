@@ -481,8 +481,21 @@ void level_prev() {
     if (level_manager.current_level_id == 0) {
         level_manager.current_level_id = level_get_count() - 1;
     } else {
-        level_manager.current_level_id++;
+        level_manager.current_level_id--;
     }
 
     level_select_id(level_manager.current_level_id);
+}
+
+Level* level_export(const char* l) {
+    Level* level;
+
+    level = gfc_hashmap_get(level_manager.level_hash, l);
+
+    if (!level) {
+        slog("level doesn't exist");
+        return NULL;
+    }
+
+    return level;
 }
