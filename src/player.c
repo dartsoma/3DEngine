@@ -143,6 +143,7 @@ Entity* player_create() {
 
     slog("Player Spawned!");
     entity_set_player_reference(player);
+    SDL_SetRelativeMouseMode(SDL_TRUE);
     return player;
 }
 
@@ -188,18 +189,32 @@ void player_think(Entity* self) {
         return;
 
     resource->a_data[AXIS_MOVE].axis = gfc_vector2d(0, 0);
+    resource->a_data[AXIS_MOVE].axis = gfc_vector2d(0, 0);
 
-    if (gfc_input_key_down("UP"))
-        resource->a_data[AXIS_CAMERA].axis.y -= 0.05f;
+    int mouseX, mouseY;
 
-    if (gfc_input_key_down("DOWN"))
-        resource->a_data[AXIS_CAMERA].axis.y += 0.05f;
+    float yaw_min = 0;
+    float yaw_max = GFC_2PI;
+    float pitch_min = -GFC_HALF_PI * 0.99;
+    float pitch_max = GFC_HALF_PI * 0.99;
 
-    if (gfc_input_key_down("LEFT"))
-        resource->a_data[AXIS_CAMERA].axis.x += 0.05f;
+    SDL_GetRelativeMouseState(&mouseX, &mouseY);
 
-    if (gfc_input_key_down("RIGHT"))
-        resource->a_data[AXIS_CAMERA].axis.x -= 0.05f;
+    resource->a_data[AXIS_CAMERA].axis.x = resource->a_data[AXIS_CAMERA].axis.x - 0.005 * mouseX;
+    resource->a_data[AXIS_CAMERA].axis.y = resource->a_data[AXIS_CAMERA].axis.y - 0.005 * -mouseY;
+
+    resource->a_data[AXIS_CAMERA].axis.x = fmod(resource->a_data[AXIS_CAMERA].axis.x, yaw_max);
+
+    if (resource->a_data[AXIS_CAMERA].axis.x < yaw_min) {
+        resource->a_data[AXIS_CAMERA].axis.x += yaw_max;
+    }
+
+    if (resource->a_data[AXIS_CAMERA].axis.y > pitch_max) {
+        resource->a_data[AXIS_CAMERA].axis.y = pitch_max;
+    }
+    if (resource->a_data[AXIS_CAMERA].axis.y < pitch_min) {
+        resource->a_data[AXIS_CAMERA].axis.y = pitch_min;
+    }
 
     if (gfc_input_key_held("w"))
         resource->a_data[AXIS_MOVE].axis.x = 1;
