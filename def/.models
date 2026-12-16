@@ -2,44 +2,12 @@
 "statics": [
         {
           "name": "map",
-          "collisiontype": 1,
-          "collisionmask": 0,
-          "position": [
-            0,
-            0,
-            -100
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "scale": [
-            5,
-            5,
-            5
-          ],
+          "deformable": 0,
           "model": "models/map/map-1.model"
         },
         {
           "name": "rocks",
-          "collisiontype": 1,
-          "collisionmask": 0,
-          "position": [
-            0,
-            0,
-            -100
-          ],
-          "rotation": [
-            5,
-            5,
-            5
-          ],
-          "scale": [
-            1,
-            1,
-            1
-          ],
+          "deformable": 0,
           "model": "models/map/rocks.model"
         }
       ]

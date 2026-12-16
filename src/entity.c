@@ -755,6 +755,8 @@ void entity_world_collision(Entity* self) {
                                     ResourceComponent* res = entity_get_own_resource(self);
                                     if (res)
                                         res->i_data[INT_PLAYERFLAGS].value |= FLAG_GROUNDED;
+                                    if (static_model->deformable)
+                                        res->i_data[INT_PLAYERFLAGS].value |= FLAG_ON_DEFORMABLE;
                                 }
                                 // standing on something walkable: push straight up, no sideways
                                 // shove

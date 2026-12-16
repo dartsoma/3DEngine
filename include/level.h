@@ -30,6 +30,7 @@ typedef struct {
     GFC_Vector3D rot;
     GFC_Vector3D scale;
 
+    uint8_t deformable;
     uint8_t collision_type; // 0 - simple (bounding box), 1 - complex (mesh), 2 -
     uint32_t collision_mask;
 

@@ -7,6 +7,7 @@ layout(binding = 0) uniform UniformBufferObject
     mat4 view;
     mat4 proj;
     vec4 color;
+    vec4 deform;
 } ubo;
 
 out gl_PerVertex
@@ -27,5 +28,20 @@ void main()
     outUV = inUV;
     outNormal = vec4(inNormal, 0);
     outColorMod = ubo.color;
-    gl_Position = ubo.proj * ubo.view * ubo.model * vec4(inPosition, 1.0);
+
+    vec4 world = ubo.model * vec4(inPosition, 1.0);
+
+    if (ubo.deform.w > 0.0)
+    {
+        float d = length(world.xy - ubo.deform.xy) / ubo.deform.w;
+        float f = clamp(1.0 - d * d, 0.0, 1.0);
+        f = f * f * (3.0 - 2.0 * f);
+
+        vec3 wn = normalize(mat3(ubo.model) * inNormal);
+        float up = smoothstep(0.5, 0.9, wn.z);
+
+        world.z -= ubo.deform.z * f * up;
+    }
+
+    gl_Position = ubo.proj * ubo.view * world;
 }

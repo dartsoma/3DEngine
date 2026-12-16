@@ -21,7 +21,13 @@ typedef struct {
     GFC_Matrix4 view;
     GFC_Matrix4 proj;
     GFC_Vector4D color;
-    float _pad[12];
+    GFC_Vector4D deform;
+
+    // the xyz are directional light values
+    // w is the magnitude of ambient lighting
+
+    GFC_Vector4D lightDir;
+    GFC_Vector4D lightColor;
 
 } ModelUBO;
 
@@ -58,5 +64,9 @@ Model* model_load(const char* filename);
 ModelUBO model_get_ubo(GFC_Matrix4 modelMat, GFC_Color colormod);
 
 Pipeline* model_get_pipeline();
+
+void gf3d_model_set_deform(GFC_Vector4D d);
+
+void gf3d_model_set_light(GFC_Vector3D toLight, float ambient, GFC_Vector3D color, float rim);
 
 #endif

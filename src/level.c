@@ -19,6 +19,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include "player.h"
 
 typedef struct {
     GFC_HashMap* level_hash;
@@ -111,6 +112,7 @@ uint8_t level_setup() {
                     static_model->color = GFC_COLOR_WHITE;
                 }
 
+                sj_object_get_uint8(subvalue, "deformable", &static_model->deformable);
                 sj_object_get_uint8(subvalue, "collisiontype", &static_model->collision_type);
                 sj_object_get_uint32(subvalue, "collisionmask", &static_model->collision_mask);
 
@@ -209,6 +211,13 @@ uint8_t level_setup() {
 
 // draw static objects
 uint8_t level_build() {
+    GFC_Vector4D dent = gfc_vector4d(0, 0, 0, 0);
+
+    if (entity_player_reference()) {
+        dent = player_get_dent(entity_player_reference());
+    }
+    GFC_Vector4D none = gfc_vector4d(0, 0, 0, 0);
+
     int i;
 
     if (strlen(level_manager.current_level) == 0) {
@@ -233,6 +242,10 @@ uint8_t level_build() {
     for (i = 0; i < level->static_count; i++) {
         // spawn mesh at these coordinates
         if (strlen(level->static_list[i].modelpath) > 0) {
+            if (level->static_list[i].deformable == 1) {
+                gf3d_model_set_deform(dent);
+            }
+
             gfc_matrix4_from_vectors(level->static_list[i].mat,
                                      level->static_list[i].pos,
                                      level->static_list[i].rot,
@@ -243,6 +256,8 @@ uint8_t level_build() {
                                     level->static_list[i].color);
         }
     }
+
+    gf3d_model_set_deform(none);
     // slog("we got through it");
 
     return 0;

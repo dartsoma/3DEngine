@@ -67,14 +67,15 @@ void setup_transform(TransformComponent* transform) {
 
 void setup_resource(ResourceComponent* resource) {
     // Axis
-    resource->a_data = gfc_allocate_array(sizeof(EntityResourceA), 2);
+    resource->a_data = gfc_allocate_array(sizeof(EntityResourceA), 3);
     resource->a_data[AXIS_MOVE].min = -1;
     resource->a_data[AXIS_MOVE].max = 1;
     resource->a_data[AXIS_CAMERA].axis.x = 0;
     resource->a_data[AXIS_CAMERA].axis.y = (GFC_PI / 6);
+    resource->a_data[AXIS_DENT_CENTER].axis = gfc_vector2d(0, 0);
 
-    resource->f_data = gfc_allocate_array(sizeof(EntityResourceF), 10);
-    resource->f_data[FLOAT_CAMERADISTANCE].value = 30;
+    resource->f_data = gfc_allocate_array(sizeof(EntityResourceF), 12);
+    resource->f_data[FLOAT_CAMERADISTANCE].value = 50;
 
     // setup timers
 
@@ -87,6 +88,8 @@ void setup_resource(ResourceComponent* resource) {
     resource->f_data[FLOAT_SLOW_TIMER].value = EFFECT_DURATION;
     resource->f_data[FLOAT_JUMPBOOST_TIMER].value = EFFECT_DURATION;
     resource->f_data[FLOAT_LOWGRAV_TIMER].value = EFFECT_DURATION;
+    resource->f_data[FLOAT_DENT_DEPTH].value = 0;
+    resource->f_data[FLOAT_DENT_VELOCITY].value = 0;
 
     resource->i_data = gfc_allocate_array(sizeof(EntityResourceI), 2);
     resource->i_data[INT_PLAYERFLAGS].value = 0;
@@ -280,6 +283,33 @@ void player_think(Entity* self) {
     transform->rot.z = resource->a_data[AXIS_CAMERA].axis.x;
 }
 
+float dent_falloff(float x, float y, ResourceComponent* resource) {
+    GFC_Vector2D* dent_center;
+    dent_center = &resource->a_data[AXIS_DENT_CENTER].axis;
+    float dx = x - (dent_center->x), dy = y - (dent_center->y);
+    float d = sqrtf(dx * dx + dy * dy) / DENT_RADIUS;
+    float f = fminf(fmaxf(1.0f - d * d, 0.0f), 1.0f);
+    return f * f * (3.0f - 2.0f * f); // has to match the vertex shader or it literally wont work
+}
+
+void player_dent_update(TransformComponent* transform,
+                        ResourceComponent* resource,
+                        uint8_t grounded) {
+    float *dent_depth, *dent_vel;
+    GFC_Vector2D* dent_center;
+
+    dent_depth = &resource->f_data[FLOAT_DENT_DEPTH].value;
+    dent_vel = &resource->f_data[FLOAT_DENT_VELOCITY].value;
+    dent_center = &resource->a_data[AXIS_DENT_CENTER].axis;
+
+    if (grounded)
+        *dent_center = gfc_vector2d(transform->pos.x, transform->pos.y);
+
+    float target = grounded ? DENT_MAX : 0.0f;
+    *dent_vel += (DENT_K * (target - (*dent_depth)) - DENT_C * (*dent_vel)) * DELTATIME;
+    *dent_depth += (*dent_vel) * DELTATIME;
+}
+
 void player_update(Entity* self) {
     if (!self)
         return;
@@ -288,6 +318,7 @@ void player_update(Entity* self) {
     TransformComponent* transform = (TransformComponent*)entity_get_own_transform(self);
     KinematicsComponent* kinematics = (KinematicsComponent*)entity_get_own_kinematics(self);
     ResourceComponent* resource = (ResourceComponent*)entity_get_own_resource(self);
+    RenderComponent* render = (RenderComponent*)entity_get_own_render(self);
 
     // timer count
     for (int i = FLOAT_ABILITY_1_TIMER; i < 10; i++) {
@@ -326,6 +357,7 @@ void player_update(Entity* self) {
 
     // collision will re-set this during the steps below
     resource->i_data[INT_PLAYERFLAGS].value &= ~FLAG_GROUNDED;
+    resource->i_data[INT_PLAYERFLAGS].value &= ~FLAG_ON_DEFORMABLE;
 
     // never move more than half a capsule radius per collision check
     CollisionComponent* collision = entity_get_own_collision(self);
@@ -348,6 +380,9 @@ void player_update(Entity* self) {
 
     float before = transform->pos.z;
     level_clamp_bounds(&transform->pos);
+
+    player_dent_update(transform, resource, player_flag_check(self, FLAG_ON_DEFORMABLE));
+
     if (transform->pos.z < before && kinematics->vel.z > 0)
         kinematics->vel.z = 0;
     // slog("Direction: %f, %f", kinematics->direction.x,
@@ -368,8 +403,12 @@ void player_draw(Entity* self) {
 
     RenderComponent* render = (RenderComponent*)entity_get_own_render(self);
     TransformComponent* transform = (TransformComponent*)entity_get_own_transform(self);
+    ResourceComponent* resource = (ResourceComponent*)entity_get_own_resource(self);
 
-    gfc_matrix4_from_vectors(render->mat, transform->pos, transform->rot, transform->scale);
+    GFC_Vector3D drawPos = transform->pos;
+    drawPos.z -=
+        resource->f_data[FLOAT_DENT_DEPTH].value * dent_falloff(drawPos.x, drawPos.y, resource);
+    gfc_matrix4_from_vectors(render->mat, drawPos, transform->rot, transform->scale);
     gf3d_model_queue_render(render->model, render->mat, render->color);
     return;
 }
@@ -498,6 +537,18 @@ void player_apply_effect(Entity* self, int effect) {
             }
             break;
     }
+}
+
+GFC_Vector4D player_get_dent(Entity* self) {
+    ResourceComponent* resource = (ResourceComponent*)entity_get_own_resource(self);
+
+    float* dent_depth;
+    GFC_Vector2D* dent_center;
+
+    dent_depth = &resource->f_data[FLOAT_DENT_DEPTH].value;
+    dent_center = &resource->a_data[AXIS_DENT_CENTER].axis;
+
+    return gfc_vector4d(dent_center->x, dent_center->y, *dent_depth, DENT_RADIUS);
 }
 
 /*
