@@ -405,10 +405,18 @@ void event_activate(Uint8 id) {
             //
             //
         case 7:
+            // start level, level start
+
             toggle_windows("level_select");
             level_populate();
             Entity* player;
             player = player_create();
+
+            gf3d_model_set_light(gfc_vector3d(0.3f, -0.5f, 0.8f),  // direction
+                                 0.45f,                            // brightness
+                                 gfc_vector3d(1.0f, 0.95f, 0.85f), // color
+                                 0.5f);
+
             *gs = 2;
             break;
         case 4:

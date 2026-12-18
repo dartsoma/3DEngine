@@ -1,1 +1,74 @@
-[]
+[
+  {
+    "arguments": [
+      "/usr/bin/gcc",
+      "-g",
+      "-fPIC",
+      "-Wall",
+      "-pedantic",
+      "-std=gnu99",
+      "-fgnu89-inline",
+      "-Wno-unknown-pragmas",
+      "-Wno-variadic-macros",
+      "-Wformat-truncation=0",
+      "-I/usr/include/SDL2",
+      "-D_REENTRANT",
+      "-I../include",
+      "-I../gfc/include",
+      "-I../gfc/simple_logger/include",
+      "-I../gfc/simple_json/include",
+      "-c",
+      "camera_controller.c"
+    ],
+    "directory": "/home/dartsoma/Documents/3DEngine/src",
+    "file": "/home/dartsoma/Documents/3DEngine/src/camera_controller.c"
+  },
+  {
+    "arguments": [
+      "/usr/bin/gcc",
+      "-g",
+      "-fPIC",
+      "-Wall",
+      "-pedantic",
+      "-std=gnu99",
+      "-fgnu89-inline",
+      "-Wno-unknown-pragmas",
+      "-Wno-variadic-macros",
+      "-Wformat-truncation=0",
+      "-I/usr/include/SDL2",
+      "-D_REENTRANT",
+      "-I../include",
+      "-I../gfc/include",
+      "-I../gfc/simple_logger/include",
+      "-I../gfc/simple_json/include",
+      "-c",
+      "cf_queue.c"
+    ],
+    "directory": "/home/dartsoma/Documents/3DEngine/src",
+    "file": "/home/dartsoma/Documents/3DEngine/src/cf_queue.c"
+  },
+  {
+    "arguments": [
+      "/usr/bin/gcc",
+      "-g",
+      "-fPIC",
+      "-Wall",
+      "-pedantic",
+      "-std=gnu99",
+      "-fgnu89-inline",
+      "-Wno-unknown-pragmas",
+      "-Wno-variadic-macros",
+      "-Wformat-truncation=0",
+      "-I/usr/include/SDL2",
+      "-D_REENTRANT",
+      "-I../include",
+      "-I../gfc/include",
+      "-I../gfc/simple_logger/include",
+      "-I../gfc/simple_json/include",
+      "-c",
+      "editor.c"
+    ],
+    "directory": "/home/dartsoma/Documents/3DEngine/src",
+    "file": "/home/dartsoma/Documents/3DEngine/src/editor.c"
+  }
+]

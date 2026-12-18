@@ -7,6 +7,7 @@
 #include "gfc_vector.h"
 #include "simple_logger.h"
 #include "level.h"
+#include "editor.h"
 #include <stdint.h>
 #include <stdlib.h>
 
@@ -120,21 +121,37 @@ void editor_think(Entity* self) {
 
     SDL_GetRelativeMouseState(&mouseX, &mouseY);
 
-    resource->a_data[AXIS_CAMERA].axis.x = resource->a_data[AXIS_CAMERA].axis.x - 0.005 * mouseX;
-    resource->a_data[AXIS_CAMERA].axis.y = resource->a_data[AXIS_CAMERA].axis.y - 0.005 * mouseY;
+    if (SDL_GetMouseState(NULL, NULL) & SDL_BUTTON_RMASK) {
+        resource->a_data[AXIS_CAMERA].axis.x =
+            resource->a_data[AXIS_CAMERA].axis.x - 0.005 * mouseX;
+        resource->a_data[AXIS_CAMERA].axis.y =
+            resource->a_data[AXIS_CAMERA].axis.y - 0.005 * mouseY;
 
-    resource->a_data[AXIS_CAMERA].axis.x = fmod(resource->a_data[AXIS_CAMERA].axis.x, yaw_max);
+        resource->a_data[AXIS_CAMERA].axis.x = fmod(resource->a_data[AXIS_CAMERA].axis.x, yaw_max);
 
-    if (resource->a_data[AXIS_CAMERA].axis.x < yaw_min) {
-        resource->a_data[AXIS_CAMERA].axis.x += yaw_max;
-    }
+        if (resource->a_data[AXIS_CAMERA].axis.x < yaw_min) {
+            resource->a_data[AXIS_CAMERA].axis.x += yaw_max;
+        }
 
-    if (resource->a_data[AXIS_CAMERA].axis.y > pitch_max) {
-        resource->a_data[AXIS_CAMERA].axis.y = pitch_max;
+        if (resource->a_data[AXIS_CAMERA].axis.y > pitch_max) {
+            resource->a_data[AXIS_CAMERA].axis.y = pitch_max;
+        }
+        if (resource->a_data[AXIS_CAMERA].axis.y < pitch_min) {
+            resource->a_data[AXIS_CAMERA].axis.y = pitch_min;
+        }
     }
-    if (resource->a_data[AXIS_CAMERA].axis.y < pitch_min) {
-        resource->a_data[AXIS_CAMERA].axis.y = pitch_min;
-    }
+    if ()
+        if (gfc_input_key_held("w"))
+            resource->a_data[AXIS_MOVE].axis.x = 1;
+
+    if (gfc_input_key_held("s"))
+        resource->a_data[AXIS_MOVE].axis.x = -1;
+
+    if (gfc_input_key_held("d"))
+        resource->a_data[AXIS_MOVE].axis.y = -1;
+
+    if (gfc_input_key_held("a"))
+        resource->a_data[AXIS_MOVE].axis.y = 1;
 
     if (gfc_input_key_held("g"))
         resource->a_data[AXIS_MOVE].axis.x = 1;
