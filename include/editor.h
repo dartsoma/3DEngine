@@ -10,6 +10,7 @@
 typedef struct {
     void* object;
     uint8_t type; // 0 - Empty, 1 - Static, 2 - Entity
+    uint8_t owned;
 } InstancedObject;
 // pulls from list
 //
@@ -62,5 +63,9 @@ GFC_Vector3D editor_get_position();
 GFC_Vector3D editor_get_rotation();
 
 GFC_Vector3D editor_get_scale();
+
+GFC_Vector3D editor_get_spawn_point();
+
+uint8_t editor_transform_update(int dx, int dy, GFC_Vector3D cam, float yaw, uint8_t locked);
 
 #endif

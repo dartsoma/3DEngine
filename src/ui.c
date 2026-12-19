@@ -299,6 +299,7 @@ void update_container(W_Element* w, GFC_Circle* click_loc, int mousestate) {
                 if (mousestate & 1) {
                     if (gfc_circle_rect_overlap(*click_loc, box)) {
                         event_activate(butt->eventId);
+                        mousestate = 0;
                     }
                 }
 
@@ -431,7 +432,12 @@ void event_activate(Uint8 id) {
             toggle_windows("editor_hub");
             toggle_windows("main_menu");
             editor_close();
+            entity_manager_close();
+            entity_manager_init(100);
             SDL_SetRelativeMouseMode(SDL_FALSE);
+
+            *gs = 1;
+
             break;
         case 4:
             // left means right and right means left
@@ -441,6 +447,23 @@ void event_activate(Uint8 id) {
 
         case 5:
             level_prev();
+            break;
+
+        case 9:
+            toggle_windows("eh_submit");
+            break;
+
+        case 10:
+            editor_save();
+            break;
+        case 11:
+            editor_next_object();
+            break;
+        case 12:
+            editor_prev_object();
+            break;
+        case 14:
+            editor_instance_object(editor_get_spawn_point());
             break;
 
         case 15:
@@ -535,8 +558,10 @@ void update_windows(GFC_Vector2D mouse_pos, int mousestate) {
                     if (mousestate & 1) {
                         if (gfc_circle_rect_overlap(click_loc, box)) {
                             event_activate(butt->eventId);
+                            mousestate = 0;
                         }
                     }
+
                     if (butt->sprite) {
                         gf2d_sprite_draw(
                             butt->sprite, position, &butt->size, NULL, NULL, NULL, &base, NULL, 0);

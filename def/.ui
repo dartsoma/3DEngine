@@ -473,7 +473,7 @@
                   200,
                   184
                 ],
-                "eventid": 3,
+                "eventid": 13,
                 "sprite": "images/eh_originreset.png",
                 "sprite_w": 112,
                 "sprite_h": 42,
@@ -489,7 +489,7 @@
                   127,
                   135
                 ],
-                "eventid": 4,
+                "eventid": 14,
                 "sprite": "images/eh_spawn.png",
                 "sprite_w": 108,
                 "sprite_h": 42,
@@ -505,7 +505,7 @@
                   51,
                   184
                 ],
-                "eventid": 5,
+                "eventid": 15,
                 "sprite": "images/eh_origin.png",
                 "sprite_w": 112,
                 "sprite_h": 42,
@@ -903,7 +903,7 @@
               685,
               360
             ],
-            "eventid": 11,
+            "eventid": 10,
             "sprite": "images/eh_cancel.png",
             "sprite_w": 77,
             "sprite_h": 27,
@@ -937,7 +937,7 @@
               152,
               604
             ],
-            "eventid": 7,
+            "eventid": 9,
             "sprite": "images/eh_save.png",
             "sprite_w": 98,
             "sprite_h": 89,
@@ -953,7 +953,7 @@
               250,
               135
             ],
-            "eventid": 8,
+            "eventid": 11,
             "sprite": "images/eh_right.png",
             "sprite_w": 62,
             "sprite_h": 42,
@@ -969,7 +969,7 @@
               51,
               135
             ],
-            "eventid": 9,
+            "eventid": 12,
             "sprite": "images/eh_left.png",
             "sprite_w": 62,
             "sprite_h": 42,

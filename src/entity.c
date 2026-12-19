@@ -80,6 +80,8 @@ void entity_manager_close() {
     entity_delete_component_lists(); // ensure all components are reset and
                                      // deleted
     free(entity_manager.entity_list);
+    entity_manager.open_indices = NULL;
+    memset(&entity_manager, 0, sizeof(EntityManager));
 }
 
 void entity_free(Entity* entity) {
@@ -90,7 +92,7 @@ void entity_free(Entity* entity) {
         entity->free(entity);
 
     if (entity_manager.open_indices)
-        cf_enqueue(entity_manager.open_indices, &entity);
+        cf_enqueue(entity_manager.open_indices, entity);
 
     free(gfc_hashmap_get(entity_manager.entity_hash, entity->id));
     gfc_hashmap_delete_by_key(entity_manager.entity_hash, entity->id);
@@ -134,7 +136,7 @@ Entity* entity_create() {
 
         sprintf(ent->id, "%ud", nextid);
         gfc_hashmap_insert(entity_manager.entity_hash, ent->id, index);
-        return &entity_manager.entity_list[i];
+        return ent;
     }
 
     slog("Not enough space for more entities");

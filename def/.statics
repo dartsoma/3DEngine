@@ -1,7 +1,7 @@
 {
 "statics": [
         {
-          "name": "map",
+          "name": "map-1",
           "deformable": 1,
           "model": "models/map/map-1.model"
         },

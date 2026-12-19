@@ -1,4 +1,5 @@
 #include "gf3d_mesh.h"
+#include "gfc_color.h"
 #include "gfc_types.h"
 #include "gfc_vector.h"
 #include "simple_logger.h"
@@ -6,6 +7,8 @@
 #include "gfc_hashmap.h"
 #include <string.h>
 #include <wchar.h>
+#include "ui_core.h"
+#include "gfc_input.h"
 #include "editor.h"
 
 #define MAX_INSTANCES 1000
@@ -38,9 +41,11 @@ typedef struct {
     uint32_t new_object_id;
     char* spawnable_name;
     uint8_t s_type;
-
     GFC_Vector3D last_value[3];
 
+    GFC_Vector3D cam_pos;
+    float cam_yaw;
+    float cam_pitch;
 } LevelEditor;
 
 LevelEditor editor_manager = {0};
@@ -248,6 +253,19 @@ void editor_define_objects() {
         editor_manager.spawnable_name = editor_manager.entity_cache[0].name;
     else
         slog("no spawnable objects");
+
+    char* names[9] = {"eh_potx",
+                      "eh_poty",
+                      "eh_potz",
+                      "eh_rotx",
+                      "eh_roty",
+                      "eh_rotz",
+                      "eh_scalex",
+                      "eh_scaley",
+                      "eh_scalez"};
+    for (i = 0; i < 9; i++)
+        hook_label(names[i], editor_manager.buffer[i]);
+    hook_label("eh_spawnable", editor_manager.spawnable_name);
 }
 
 void editor_build_exisiting_scene(const char* name) {
@@ -294,35 +312,40 @@ void editor_build_exisiting_scene(const char* name) {
         entity_object->type = 2;
     }
 }
-
 void editor_next_object() {
-    if (editor_manager.spawnable_id <=
-        (editor_manager.static_cache_count + editor_manager.entity_cache_count - 1)) {
-        editor_manager.spawnable_id = 0;
-    } else {
-        editor_manager.spawnable_id++;
-    }
-    if (editor_manager.spawnable_id <= (editor_manager.static_cache_count - 1)) {
+    uint32_t total = editor_manager.static_cache_count + editor_manager.entity_cache_count;
+    if (total == 0)
+        return;
+    editor_manager.spawnable_id = (editor_manager.spawnable_id + 1) % total;
+
+    if (editor_manager.spawnable_id < editor_manager.static_cache_count)
         editor_manager.spawnable_name =
             editor_manager.static_cache[editor_manager.spawnable_id].name;
-        return;
-    }
-    editor_manager.spawnable_name = editor_manager.entity_cache[editor_manager.spawnable_id].name;
+    else
+        editor_manager.spawnable_name =
+            editor_manager
+                .entity_cache[editor_manager.spawnable_id - editor_manager.static_cache_count]
+                .name;
+
+    hook_label("eh_spawnable", editor_manager.spawnable_name);
 }
 
 void editor_prev_object() {
-    if (editor_manager.spawnable_id == 0) {
-        editor_manager.spawnable_id =
-            editor_manager.static_cache_count + editor_manager.entity_cache_count - 1;
-    } else {
-        editor_manager.spawnable_id--;
-    }
-    if (editor_manager.spawnable_id <= (editor_manager.static_cache_count - 1)) {
+    uint32_t total = editor_manager.static_cache_count + editor_manager.entity_cache_count;
+    if (total == 0)
+        return;
+    editor_manager.spawnable_id = (editor_manager.spawnable_id + total - 1) % total;
+
+    if (editor_manager.spawnable_id < editor_manager.static_cache_count)
         editor_manager.spawnable_name =
             editor_manager.static_cache[editor_manager.spawnable_id].name;
-        return;
-    }
-    editor_manager.spawnable_name = editor_manager.entity_cache[editor_manager.spawnable_id].name;
+    else
+        editor_manager.spawnable_name =
+            editor_manager
+                .entity_cache[editor_manager.spawnable_id - editor_manager.static_cache_count]
+                .name;
+
+    hook_label("eh_spawnable", editor_manager.spawnable_name);
 }
 
 void editor_instance_object(GFC_Vector3D pos) {
@@ -335,6 +358,7 @@ void editor_instance_object(GFC_Vector3D pos) {
 
 void editor_draw_all() {
     uint32_t i;
+
     if (!editor_manager.object_list)
         return;
 
@@ -349,66 +373,105 @@ void editor_draw_all() {
                 continue;
             gfc_matrix4_from_vectors(
                 static_object->mat, static_object->pos, static_object->rot, static_object->scale);
-            gf3d_model_queue_render(static_object->model, static_object->mat, static_object->color);
+            if (static_object == editor_manager.selected) {
+                gf3d_model_queue_render(static_object->model, static_object->mat, GFC_COLOR_YELLOW);
+            } else {
+                gf3d_model_queue_render(
+                    static_object->model, static_object->mat, static_object->color);
+            }
         } else if (inst->type == 2) {
             EntityRegistry* entity_object = (EntityRegistry*)inst->object;
             if (!entity_object->model)
                 continue;
             gfc_matrix4_from_vectors(
                 entity_object->mat, entity_object->pos, entity_object->rot, entity_object->scale);
-            gf3d_model_queue_render(entity_object->model, entity_object->mat, entity_object->color);
+
+            if (entity_object == editor_manager.selected) {
+                gf3d_model_queue_render(entity_object->model, entity_object->mat, GFC_COLOR_YELLOW);
+            } else {
+                gf3d_model_queue_render(
+                    entity_object->model, entity_object->mat, entity_object->color);
+            }
         }
     }
 }
 
 void editor_spawn_static(GFC_Vector3D pos) {
-    int i;
-    for (i = 0; editor_manager.object_count; i++) {
-        if (editor_manager.object_list[i].type != 0)
-            continue;
+    uint32_t i;
+    InstancedObject* slot = NULL;
+    StaticModel *def, *instance;
 
-        StaticModel *static_object, *static_instance;
-        static_object = (StaticModel*)&editor_manager.static_cache[editor_manager.spawnable_id];
-        static_instance = (StaticModel*)editor_manager.object_list[i].object;
-        static_instance->model = static_object->model;
+    if (!editor_manager.object_list ||
+        editor_manager.spawnable_id >= editor_manager.static_cache_count)
+        return;
 
-        snprintf(static_instance->name,
-                 sizeof(static_instance->name),
-                 "%s%d",
-                 static_object->name,
-                 editor_manager.new_object_id);
-        gfc_vector2d_copy(static_instance->pos, pos);
-        static_instance->pos = pos;
-        static_instance->rot = gfc_vector3d(0, 0, 0);
-        static_instance->scale = gfc_vector3d(1, 1, 1);
-        editor_manager.new_object_id++;
+    for (i = 0; i < editor_manager.object_count; i++) {
+        if (editor_manager.object_list[i].type == 0) {
+            slot = &editor_manager.object_list[i];
+            break;
+        }
+    }
+    if (!slot && editor_manager.object_count < MAX_INSTANCES)
+        slot = &editor_manager.object_list[editor_manager.object_count++];
+    if (!slot) {
+        slog("editor: max instances reached");
         return;
     }
+
+    def = &editor_manager.static_cache[editor_manager.spawnable_id];
+    instance = gfc_allocate_array(sizeof(StaticModel), 1);
+    *instance = *def;
+    snprintf(
+        instance->name, sizeof(instance->name), "%s%u", def->name, editor_manager.new_object_id++);
+    instance->pos = pos;
+    instance->rot = gfc_vector3d(0, 0, 0);
+    instance->scale = gfc_vector3d(1, 1, 1);
+
+    slot->object = instance;
+    slot->type = 1;
+    slot->owned = 1;
+    editor_manager.selected = instance;
+    editor_manager.type_s = 1;
+    editor_update_buffer();
 }
 
 void editor_spawn_entity(GFC_Vector3D pos) {
-    int i;
-    for (i = 0; editor_manager.object_count; i++) {
-        if (editor_manager.object_list[i].type != 0)
-            continue;
-        uint32_t entityid = editor_manager.spawnable_id - editor_manager.static_cache_count + 1;
-        EntityRegistry *entity_object, *entity_instance;
-        entity_object = &editor_manager.entity_cache[entityid];
-        entity_instance = (EntityRegistry*)editor_manager.object_list[i].object;
-        entity_instance->model = model_load(entity_object->modelpath);
+    uint32_t i, id;
+    InstancedObject* slot = NULL;
+    EntityRegistry *def, *instance;
 
-        snprintf(entity_instance->name,
-                 sizeof(entity_instance->name),
-                 "%s%d",
-                 entity_object->name,
-                 editor_manager.new_object_id);
-        entity_instance->pos = pos;
-        entity_instance->rot = gfc_vector3d(0, 0, 0);
-        entity_instance->scale = gfc_vector3d(1, 1, 1);
-        editor_manager.new_object_id++;
+    id = editor_manager.spawnable_id - editor_manager.static_cache_count;
+    if (!editor_manager.object_list || id >= editor_manager.entity_cache_count)
+        return;
 
+    for (i = 0; i < editor_manager.object_count; i++) {
+        if (editor_manager.object_list[i].type == 0) {
+            slot = &editor_manager.object_list[i];
+            break;
+        }
+    }
+    if (!slot && editor_manager.object_count < MAX_INSTANCES)
+        slot = &editor_manager.object_list[editor_manager.object_count++];
+    if (!slot) {
+        slog("editor: max instances reached");
         return;
     }
+
+    def = &editor_manager.entity_cache[id];
+    instance = gfc_allocate_array(sizeof(EntityRegistry), 1);
+    *instance = *def;
+    snprintf(
+        instance->name, sizeof(instance->name), "%s%u", def->name, editor_manager.new_object_id++);
+    instance->pos = pos;
+    instance->rot = gfc_vector3d(0, 0, 0);
+    instance->scale = gfc_vector3d(1, 1, 1);
+
+    slot->object = instance;
+    slot->type = 2;
+    slot->owned = 1;
+    editor_manager.selected = instance;
+    editor_manager.type_s = 2;
+    editor_update_buffer();
 }
 
 SJson* editor_vec3_json(GFC_Vector3D vec) {
@@ -564,23 +627,23 @@ void editor_save() {
 }
 
 void editor_delete_object() {
-    if (editor_manager.type_s == 1) {
-        StaticModel* static_object;
+    uint32_t i;
+    if (!editor_manager.selected)
+        return;
 
-        static_object = (StaticModel*)editor_manager.selected;
-
-        model_free(static_object->model);
-        memset(static_object, 0, sizeof(StaticModel));
+    for (i = 0; i < editor_manager.object_count; i++) {
+        InstancedObject* instance = &editor_manager.object_list[i];
+        if (instance->object != editor_manager.selected)
+            continue;
+        if (instance->owned)
+            free(instance->object);
+        instance->object = NULL;
+        instance->type = 0;
+        instance->owned = 0;
+        break;
     }
-
-    if (editor_manager.type_s == 2) {
-        EntityRegistry* entity_object;
-
-        entity_object = (EntityRegistry*)editor_manager.selected;
-
-        model_free(entity_object->model);
-        memset(entity_object, 0, sizeof(EntityRegistry));
-    }
+    editor_manager.selected = NULL;
+    editor_manager.type_s = 0;
 }
 
 void editor_close() {
@@ -591,27 +654,33 @@ void editor_close() {
             if (editor_manager.object_list[i].type == 0)
                 continue;
 
-        if (editor_manager.object_list[i].type == 1) {
-            StaticModel* static_instance;
-            static_instance = (StaticModel*)editor_manager.object_list[i].object;
-            if (!static_instance)
+        if (editor_manager.object_list[i].object) {
+            if (editor_manager.object_list[i].owned == 0) {
                 continue;
+            }
 
-            if (static_instance->model)
-                model_free(static_instance->model);
-            memset(static_instance, 0, sizeof(StaticModel));
-            continue;
-        }
+            if (editor_manager.object_list[i].type == 1) {
+                StaticModel* static_instance;
+                static_instance = (StaticModel*)editor_manager.object_list[i].object;
+                if (!static_instance)
+                    continue;
 
-        if (editor_manager.object_list[i].type == 2) {
-            EntityRegistry* entity_instance;
-            entity_instance = (EntityRegistry*)editor_manager.object_list[i].object;
-            if (!entity_instance)
+                if (static_instance->model)
+                    model_free(static_instance->model);
+                memset(static_instance, 0, sizeof(StaticModel));
                 continue;
-            if (entity_instance->model)
-                model_free(entity_instance->model);
-            memset(entity_instance, 0, sizeof(EntityRegistry));
-            continue;
+            }
+
+            if (editor_manager.object_list[i].type == 2) {
+                EntityRegistry* entity_instance;
+                entity_instance = (EntityRegistry*)editor_manager.object_list[i].object;
+                if (!entity_instance)
+                    continue;
+                if (entity_instance->model)
+                    model_free(entity_instance->model);
+                memset(entity_instance, 0, sizeof(EntityRegistry));
+                continue;
+            }
         }
     }
     // free everything and go back to main menu after this
@@ -768,4 +837,148 @@ GFC_Vector3D editor_get_scale() {
         return entity_object->scale;
     }
     return gfc_vector3d(0, 0, 0);
+}
+
+GFC_Vector3D editor_get_spawn_point() {
+    return gfc_vector3d(editor_manager.cam_pos.x + sinf(editor_manager.cam_yaw) * 40,
+                        editor_manager.cam_pos.y - cosf(editor_manager.cam_yaw) * 40,
+                        editor_manager.cam_pos.z);
+}
+
+uint8_t editor_transform_update(int dx, int dy, GFC_Vector3D cam, float yaw, uint8_t locked) {
+    static uint8_t mode = 0; // 1 grab 2 rotate 3 scale
+    static uint8_t axis = 0; // 0 free, 1 x, 2 y, 3 z
+    static GFC_Vector3D acc;
+    static Uint32 prev_buttons = 0;
+
+    Uint32 buttons = SDL_GetMouseState(NULL, NULL);
+    uint8_t lmb = (buttons & SDL_BUTTON_LMASK) && !(prev_buttons & SDL_BUTTON_LMASK);
+    uint8_t rmb = (buttons & SDL_BUTTON_RMASK) && !(prev_buttons & SDL_BUTTON_RMASK);
+    GFC_Vector3D* last = editor_manager.last_value; // pos rot scale
+    GFC_Vector3D right = gfc_vector3d(-cosf(yaw), -sinf(yaw), 0);
+    GFC_Vector3D fwd = gfc_vector3d(sinf(yaw), -cosf(yaw), 0);
+    uint8_t old_axis;
+    float amount, mx, my, mz;
+    int i, n, start;
+
+    prev_buttons = buttons;
+    editor_manager.cam_pos = cam;
+    editor_manager.cam_yaw = yaw;
+
+    if (mode == 0) {
+        if (locked || !editor_manager.object_list)
+            return 0;
+
+        // Tab: select the next object in the scene
+        if (gfc_input_key_pressed("TAB")) {
+            n = editor_manager.object_count;
+            start = -1;
+            for (i = 0; i < n; i++)
+                if (editor_manager.selected &&
+                    editor_manager.object_list[i].object == editor_manager.selected)
+                    start = i;
+            for (i = 1; i <= n; i++) {
+                InstancedObject* o = &editor_manager.object_list[(start + i) % n];
+                if (o->object && o->type) {
+                    editor_manager.selected = o->object;
+                    editor_manager.type_s = o->type;
+                    editor_update_buffer();
+                    break;
+                }
+            }
+        }
+
+        if (!editor_manager.selected)
+            return 0;
+
+        if (gfc_input_key_pressed("DELETE")) {
+            editor_delete_object();
+            return 0;
+        }
+
+        if (gfc_input_key_pressed("g"))
+            mode = 1;
+        else if (gfc_input_key_pressed("r"))
+            mode = 2;
+        else if (gfc_input_key_pressed("s"))
+            mode = 3;
+
+        if (mode) {
+            editor_set_temp(); // snapshot for cancel, and the base for this transform
+            axis = 0;
+            acc = gfc_vector3d(0, 0, 0);
+        }
+        return mode != 0;
+    }
+
+    // ---- a transform is active ----
+    if (!editor_manager.selected) {
+        mode = 0;
+        return 0;
+    }
+
+    if (gfc_input_key_pressed("BACKSPACE") || rmb) {
+        editor_cancel_transform();
+        editor_update_buffer();
+        mode = 0;
+        return 0;
+    }
+    if (gfc_input_key_pressed("RETURN") || lmb) {
+        mode = 0;
+        return 0;
+    }
+
+    old_axis = axis;
+    if (gfc_input_key_pressed("x"))
+        axis = (axis == 1) ? 0 : 1;
+    if (gfc_input_key_pressed("y"))
+        axis = (axis == 2) ? 0 : 2;
+    if (gfc_input_key_pressed("z"))
+        axis = (axis == 3) ? 0 : 3;
+    if (axis != old_axis)
+        acc = gfc_vector3d(0, 0, 0); // switching axis restarts from the base
+
+    mx = (right.x * dx - fwd.x * dy) * 0.25f;
+    my = (right.y * dx - fwd.y * dy) * 0.25f;
+    mz = -dy * 0.25f;
+
+    if (mode == 1) {
+        if (axis == 0) {
+            acc.x += mx;
+            acc.y += my;
+        } else if (axis == 1)
+            acc.x += mx;
+        else if (axis == 2)
+            acc.y += my;
+        else
+            acc.z += mz;
+        editor_set_position(gfc_vector3d(last[0].x + acc.x, last[0].y + acc.y, last[0].z + acc.z));
+    } else if (mode == 2) {
+        amount = dx * 0.01f; // radians
+        if (axis == 1)
+            acc.x += amount;
+        else if (axis == 2)
+            acc.y += amount;
+        else
+            acc.z += amount;
+        editor_set_rotation(gfc_vector3d(last[1].x + acc.x, last[1].y + acc.y, last[1].z + acc.z));
+    } else {
+        amount = (dx - dy) * 0.01f;
+        if (axis == 0) {
+            acc.x += amount;
+            acc.y += amount;
+            acc.z += amount;
+        } else if (axis == 1)
+            acc.x += amount;
+        else if (axis == 2)
+            acc.y += amount;
+        else
+            acc.z += amount;
+        editor_set_scale(gfc_vector3d(MAX(last[2].x + acc.x, 0.01f),
+                                      MAX(last[2].y + acc.y, 0.01f),
+                                      MAX(last[2].z + acc.z, 0.01f)));
+    }
+
+    editor_update_buffer();
+    return 1;
 }

@@ -124,7 +124,7 @@ int main(int argc, char* argv[]) {
             // type debounce
 
             update_text(&typedebounce);
-            update_windows(gf2d_mouse_get_position(), mousestate); // do all logic
+
             if (gamestate == GS_PLAY || gamestate == GS_EDITOR) {
                 entity_manager_update();
             }
@@ -147,7 +147,7 @@ int main(int argc, char* argv[]) {
 
         if (gamestate == GS_EDITOR) {
             editor_draw_all();
-            slog("drawing");
+            // slog("drawing");
         }
 
         // delete soon
@@ -159,6 +159,7 @@ int main(int argc, char* argv[]) {
 
         // window should display mouse
         update_windows(gf2d_mouse_get_position(), mousestate);
+        mousestate = 0;
         // gf2d_font_draw_line_tag("hello", 1, GFC_COLOR_BLACK, gfc_vector2d(393, 68));
         if (SDL_GetRelativeMouseMode() == SDL_FALSE) {
             gf2d_mouse_draw();
