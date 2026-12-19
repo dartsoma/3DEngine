@@ -607,6 +607,10 @@ void* entity_transform_get(Entity* self, Transform* transform) {
 }
 
 void entity_world_collision(Entity* self) {
+    if (!entity_player_reference()) {
+        return;
+    }
+
     if (!self)
         return;
 

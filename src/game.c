@@ -1,3 +1,4 @@
+#include "SDL_stdinc.h"
 #include "editor.h"
 #include "gfc_color.h"
 #include "simple_json.h"
@@ -78,9 +79,9 @@ int main(int argc, char* argv[]) {
     bg = gf2d_sprite_load_image("images/bg_flat.png");
     gf2d_mouse_load("actors/mouse.actor");
 
-    entity_manager_init(1000);
-
     define_windows(&gamestate);
+
+    entity_manager_init(1000);
     level_setup();
     level_select("base");
 
@@ -146,6 +147,7 @@ int main(int argc, char* argv[]) {
 
         if (gamestate == GS_EDITOR) {
             editor_draw_all();
+            slog("drawing");
         }
 
         // delete soon
@@ -158,7 +160,7 @@ int main(int argc, char* argv[]) {
         // window should display mouse
         update_windows(gf2d_mouse_get_position(), mousestate);
         // gf2d_font_draw_line_tag("hello", 1, GFC_COLOR_BLACK, gfc_vector2d(393, 68));
-        if (gamestate == GS_MENU) {
+        if (SDL_GetRelativeMouseMode() == SDL_FALSE) {
             gf2d_mouse_draw();
         }
 

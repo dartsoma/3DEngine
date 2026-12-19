@@ -1,5 +1,7 @@
 #include "ent_editor.h"
+#include "entity_core.h"
 #include "gfc_color.h"
+#include "gfc_types.h"
 #include "simple_logger.h"
 #include "player.h"
 #include "gfc_shape.h"
@@ -320,7 +322,8 @@ void update_container(W_Element* w, GFC_Circle* click_loc, int mousestate) {
                         la->sprite, position, &la->size, NULL, NULL, NULL, &base, NULL, 0);
                 }
 
-                gf2d_font_draw_line_tag(la->text, la->f_size, la->color, position);
+                if (la->text)
+                    gf2d_font_draw_line_tag(la->text, la->f_size, la->color, position);
 
                 break;
             }
@@ -422,6 +425,14 @@ void event_activate(Uint8 id) {
 
             *gs = 2;
             break;
+
+        // quit
+        case 8:
+            toggle_windows("editor_hub");
+            toggle_windows("main_menu");
+            editor_close();
+            SDL_SetRelativeMouseMode(SDL_FALSE);
+            break;
         case 4:
             // left means right and right means left
             // i messed up
@@ -452,6 +463,7 @@ void event_activate(Uint8 id) {
             editor_build_exisiting_scene(level_get_current());
             Entity* editor;
             editor = editor_create();
+            toggle_windows("editor_hub");
             *gs = 3;
 
             break;
@@ -463,11 +475,31 @@ void event_activate(Uint8 id) {
 
             Entity* editor;
             editor = editor_create();
+            toggle_windows("editor_hub");
 
             *gs = 3;
 
             break;
         }
+        case 20:
+            toggle_windows("ph_pause");
+            SDL_SetRelativeMouseMode(SDL_FALSE);
+            *gs = 1;
+            break;
+        case 21:
+            toggle_windows("ph_pause");
+            entity_manager_close();
+            entity_manager_init(1000);
+            level_setup();
+            level_select("base");
+            toggle_windows("main_menu");
+
+            break;
+        case 22:
+            toggle_windows("ph_pause");
+            SDL_SetRelativeMouseMode(SDL_TRUE);
+            *gs = 2;
+            break;
     }
 }
 
@@ -493,7 +525,7 @@ void update_windows(GFC_Vector2D mouse_pos, int mousestate) {
                 continue;
 
             switch (win->objs[j]->type) {
-                case 1: {
+                case EL_BUTTON: {
                     W_Button* butt = (W_Button*)win->objs[j]->data;
 
                     GFC_Vector2D position = gfc_vector2d(0, 0);
@@ -513,7 +545,7 @@ void update_windows(GFC_Vector2D mouse_pos, int mousestate) {
                     break;
                 }
 
-                case 2: {
+                case EL_LABEL: {
                     W_Label* la = (W_Label*)win->objs[j]->data;
 
                     // show text at font size at location in regards to size
@@ -529,12 +561,12 @@ void update_windows(GFC_Vector2D mouse_pos, int mousestate) {
 
                     // display text
                     // fix font
-
-                    gf2d_font_draw_line_tag(la->text, la->f_size, la->color, position);
+                    if (la->text)
+                        gf2d_font_draw_line_tag(la->text, la->f_size, la->color, position);
                     break;
                 }
 
-                case 3: {
+                case EL_TEXTAREA: {
                     W_TextArea* ta = (W_TextArea*)win->objs[j]->data;
 
                     GFC_Vector2D position = gfc_vector2d(0, 0);
@@ -565,11 +597,11 @@ void update_windows(GFC_Vector2D mouse_pos, int mousestate) {
                     break;
                 }
 
-                case 4: {
+                case EL_CONTAINER: {
                     update_container(win->objs[j], &click_loc, mousestate);
                     break;
                 }
-                case 5: {
+                case EL_IMAGE: {
                     W_Image* img = (W_Image*)win->objs[j]->data;
 
                     // show text at font size at location in regards to size
@@ -725,8 +757,8 @@ W_Element* create_label(SJson* j, W_Element* parent) {
     SJson* value;
     char gamesprite[50] = "";
     int framewidth, frameheight;
-    W_Label* la /* ha */ = (W_Label*)malloc(sizeof(W_Label));
-    W_Element* ele = (W_Element*)malloc(sizeof(W_Element));
+    W_Label* la /* ha */ = gfc_allocate_array(sizeof(W_Label), 1);
+    W_Element* ele = gfc_allocate_array(sizeof(W_Element), 1);
 
     memset(la->name, 0, 255);
     la->name[0] = '\0';

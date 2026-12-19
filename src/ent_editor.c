@@ -1,3 +1,4 @@
+#include "SDL_stdinc.h"
 #include "camera_controller.h"
 #include "entity_component.h"
 #include "gfc_color.h"
@@ -9,8 +10,6 @@
 #include "level.h"
 #include "editor.h"
 #include <stdint.h>
-#include <stdlib.h>
-
 #include "ent_editor.h"
 
 // axis data
@@ -121,7 +120,15 @@ void editor_think(Entity* self) {
 
     SDL_GetRelativeMouseState(&mouseX, &mouseY);
 
-    if (SDL_GetMouseState(NULL, NULL) & SDL_BUTTON_RMASK) {
+    if (gfc_input_key_pressed("`")) {
+        SDL_SetRelativeMouseMode(SDL_TRUE);
+    }
+
+    if (gfc_input_key_released("`")) {
+        SDL_SetRelativeMouseMode(SDL_FALSE);
+    }
+
+    if (gfc_input_key_held("`")) {
         resource->a_data[AXIS_CAMERA].axis.x =
             resource->a_data[AXIS_CAMERA].axis.x - 0.005 * mouseX;
         resource->a_data[AXIS_CAMERA].axis.y =
@@ -181,12 +188,13 @@ void editor_update(Entity* self) {
     KinematicsComponent* kinematics = (KinematicsComponent*)entity_get_own_kinematics(self);
     ResourceComponent* resource = (ResourceComponent*)entity_get_own_resource(self);
 
-    // speed effects
+    transform->pos.x += kinematics->direction.x * FLY_SPEED;
+    transform->pos.y += kinematics->direction.y * FLY_SPEED;
 
-    kinematics_accelerate(kinematics);
-    kinematics_velocity(kinematics);
-
-    gfc_vector3d_add(transform->pos, transform->pos, kinematics->vel);
+    if (gfc_input_key_held("e"))
+        transform->pos.z += FLY_SPEED;
+    if (gfc_input_key_held("q"))
+        transform->pos.z -= FLY_SPEED;
 
     // slog("Direction: %f, %f", kinematics->direction.x,
     // kinematics->direction.y);
@@ -194,8 +202,9 @@ void editor_update(Entity* self) {
     // slog("Velocity: %f, %f", kinematics->vel.x, kinematics->vel.y);
 
     //  slog("Player Update");
-    // slog("Position: %f, %f, %f", transform->pos.x, transform->pos.y, transform->pos.z);
-    // slog("camera->rot: %f, %f", resource->a_data[AXIS_CAMERA].axis.x,
-    //  resource->a_data[AXIS_CAMERA].axis.y);
+    slog("Position: %f, %f, %f", transform->pos.x, transform->pos.y, transform->pos.z);
+    slog("camera->rot: %f, %f",
+         resource->a_data[AXIS_CAMERA].axis.x,
+         resource->a_data[AXIS_CAMERA].axis.y);
     return;
 }

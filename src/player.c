@@ -233,7 +233,7 @@ void player_think(Entity* self) {
         resource->a_data[AXIS_MOVE].axis.y = 1;
 
     if (gfc_input_key_pressed("ESCAPE"))
-        event_activate(1);
+        event_activate(20);
 
     // jump
     if (player_flag_check(self, FLAG_GROUNDED) && gfc_input_key_held("SPACE")) {

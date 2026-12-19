@@ -24,7 +24,7 @@ typedef struct {
     void* selected;
     uint8_t type_s; // 0 NULL 1 - Static 2 - Entity
     char* selected_name;
-    char buffer[9][6]; // this is for the information
+    char buffer[9][10]; // this is for the information
 
     EntityRegistry* entity_cache;
     StaticModel* static_cache;
@@ -585,28 +585,42 @@ void editor_delete_object() {
 
 void editor_close() {
     int i;
-    for (i = 0; editor_manager.object_count; i++) {
-        if (editor_manager.object_list[i].type != 0)
-            continue;
+    for (i = 0; i < editor_manager.object_count; i++) {
+        if (!editor_manager.object_list)
 
-        if (editor_manager.object_list[i].type != 1) {
+            if (editor_manager.object_list[i].type == 0)
+                continue;
+
+        if (editor_manager.object_list[i].type == 1) {
             StaticModel* static_instance;
             static_instance = (StaticModel*)editor_manager.object_list[i].object;
+            if (!static_instance)
+                continue;
 
-            model_free(static_instance->model);
+            if (static_instance->model)
+                model_free(static_instance->model);
             memset(static_instance, 0, sizeof(StaticModel));
             continue;
         }
 
-        if (editor_manager.object_list[i].type != 2) {
+        if (editor_manager.object_list[i].type == 2) {
             EntityRegistry* entity_instance;
             entity_instance = (EntityRegistry*)editor_manager.object_list[i].object;
-            model_free(entity_instance->model);
+            if (!entity_instance)
+                continue;
+            if (entity_instance->model)
+                model_free(entity_instance->model);
             memset(entity_instance, 0, sizeof(EntityRegistry));
             continue;
         }
     }
-    // free everything and go back to main menu
+    // free everything and go back to main menu after this
+    gfc_hashmap_free(editor_manager.static_hash);
+    gfc_hashmap_free(editor_manager.entity_hash);
+    free(editor_manager.static_cache);
+    free(editor_manager.entity_cache);
+    free(editor_manager.object_list);
+    memset(&editor_manager, 0, sizeof(LevelEditor));
 }
 
 void editor_select_object() {

@@ -297,10 +297,10 @@
               1
             ],
             "position": [
-              407,
-              132
+              1,
+              1
             ],
-            "name": "eh_submit",
+            "name": "ph_pause",
             "active": 0,
             "elements": [
           {
@@ -313,7 +313,7 @@
               415,
               151
             ],
-            "eventid": 1,
+            "eventid": 22,
             "sprite": "images/ph_mainmenu.png",
             "sprite_w": 370,
             "sprite_h": 109,
@@ -329,7 +329,7 @@
               415,
               352
             ],
-            "eventid": 2,
+            "eventid": 21,
             "sprite": "images/ph_resume.png",
             "sprite_w": 370,
             "sprite_h": 109,
@@ -364,7 +364,7 @@
             "sprite_w": 389,
             "sprite_h": 51,
             "placeholder": "",
-            "fontsize": 0,
+            "fontsize": 3,
             "active": 1
           },
           {
@@ -374,8 +374,8 @@
               1
             ],
             "position": [
-              36,
-              28
+              1,
+              1
             ],
             "name": "eh_spawner",
             "active": 1,
@@ -409,7 +409,7 @@
                 "sprite": "n/a",
                 "sprite_w": 85,
                 "sprite_h": 42,
-                "fontsize": 0,
+                "fontsize": 3,
                 "active": 1
               },
               {
@@ -426,7 +426,7 @@
                 "sprite": "n/a",
                 "sprite_w": 85,
                 "sprite_h": 42,
-                "fontsize": 0,
+                "fontsize": 3,
                 "active": 1
               },
               {
@@ -443,7 +443,7 @@
                 "sprite": "n/a",
                 "sprite_w": 85,
                 "sprite_h": 42,
-                "fontsize": 0,
+                "fontsize": 3,
                 "active": 1
               },
               {
@@ -460,7 +460,7 @@
                 "sprite": "n/a",
                 "sprite_w": 261,
                 "sprite_h": 42,
-                "fontsize": 0,
+                "fontsize": 3,
                 "active": 1
               },
               {
@@ -520,8 +520,8 @@
               1
             ],
             "position": [
-              845,
-              25
+              1,
+              1
             ],
             "name": "eh_labels",
             "active": 1,
@@ -555,7 +555,7 @@
                 "sprite": "n/a",
                 "sprite_w": 85,
                 "sprite_h": 42,
-                "fontsize": 0,
+                "fontsize": 3,
                 "active": 1
               },
               {
@@ -572,7 +572,7 @@
                 "sprite": "n/a",
                 "sprite_w": 85,
                 "sprite_h": 42,
-                "fontsize": 0,
+                "fontsize":3,
                 "active": 1
               },
               {
@@ -589,7 +589,7 @@
                 "sprite": "n/a",
                 "sprite_w": 85,
                 "sprite_h": 42,
-                "fontsize": 0,
+                "fontsize": 3,
                 "active": 1
               },
               {
@@ -606,7 +606,7 @@
                 "sprite": "n/a",
                 "sprite_w": 85,
                 "sprite_h": 42,
-                "fontsize": 0,
+                "fontsize": 3,
                 "active": 1
               },
               {
@@ -623,7 +623,7 @@
                 "sprite": "n/a",
                 "sprite_w": 85,
                 "sprite_h": 42,
-                "fontsize": 0,
+                "fontsize": 3,
                 "active": 1
               },
               {
@@ -640,7 +640,7 @@
                 "sprite": "n/a",
                 "sprite_w": 85,
                 "sprite_h": 42,
-                "fontsize": 0,
+                "fontsize": 3,
                 "active": 1
               },
               {
@@ -657,7 +657,7 @@
                 "sprite": "n/a",
                 "sprite_w": 85,
                 "sprite_h": 42,
-                "fontsize": 0,
+                "fontsize": 3,
                 "active": 1
               },
               {
@@ -674,7 +674,7 @@
                 "sprite": "n/a",
                 "sprite_w": 85,
                 "sprite_h": 42,
-                "fontsize": 0,
+                "fontsize":3,
                 "active": 1
               },
               {
@@ -691,7 +691,7 @@
                 "sprite": "n/a",
                 "sprite_w": 85,
                 "sprite_h": 42,
-                "fontsize": 0,
+                "fontsize": 3,
                 "active": 1
               },
               {
@@ -708,7 +708,7 @@
                 "sprite": "n/a",
                 "sprite_w": 261,
                 "sprite_h": 42,
-                "fontsize": 0,
+                "fontsize": 3,
                 "active": 1
               }
             ]
@@ -720,8 +720,8 @@
               1
             ],
             "position": [
-              407,
-              132
+              1,
+              1
             ],
             "name": "eh_submit",
             "active": 0,
@@ -772,7 +772,7 @@
                 "sprite": "n/a",
                 "sprite_w": 261,
                 "sprite_h": 42,
-                "fontsize": 0,
+                "fontsize": 3,
                 "active": 1
               },
               {
@@ -789,7 +789,7 @@
                 "sprite": "n/a",
                 "sprite_w": 85,
                 "sprite_h": 42,
-                "fontsize": 0,
+                "fontsize": 3,
                 "active": 1
               },
               {
@@ -806,7 +806,7 @@
                 "sprite": "n/a",
                 "sprite_w": 85,
                 "sprite_h": 42,
-                "fontsize": 0,
+                "fontsize": 3,
                 "active": 1
               },
               {
@@ -823,7 +823,7 @@
                 "sprite": "n/a",
                 "sprite_w": 85,
                 "sprite_h": 42,
-                "fontsize": 0,
+                "fontsize": 3,
                 "active": 1
               },
               {
@@ -840,7 +840,7 @@
                 "sprite": "n/a",
                 "sprite_w": 85,
                 "sprite_h": 42,
-                "fontsize": 0,
+                "fontsize": 3,
                 "active": 1
               },
               {
@@ -857,7 +857,7 @@
                 "sprite": "n/a",
                 "sprite_w": 85,
                 "sprite_h": 42,
-                "fontsize": 0,
+                "fontsize": 3,
                 "active": 1
               },
               {
@@ -874,7 +874,7 @@
                 "sprite": "n/a",
                 "sprite_w": 85,
                 "sprite_h": 42,
-                "fontsize": 0,
+                "fontsize": 3,
                 "active": 1
               },
                         {
@@ -921,7 +921,7 @@
               36,
               604
             ],
-            "eventid": 6,
+            "eventid": 8,
             "sprite": "images/eh_quit.png",
             "sprite_w": 98,
             "sprite_h": 89,
