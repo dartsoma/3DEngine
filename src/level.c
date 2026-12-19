@@ -142,8 +142,8 @@ uint8_t level_setup() {
         entity_count = sj_array_get_count(sublevel);
         if (entity_count > 0) {
             level_manager.level_list[i].entity_count = entity_count;
-            level_manager.level_list[i].entity_registry = (EntityRegistry*)malloc(
-                sizeof(EntityRegistry) * level_manager.level_list[i].entity_count);
+            level_manager.level_list[i].entity_registry = (EntityRegistry*)gfc_allocate_array(
+                sizeof(EntityRegistry), level_manager.level_list[i].entity_count);
             for (j = 0; j < entity_count; j++) {
                 subvalue = sj_array_get_nth(sublevel, j);
                 entity_register = &level_manager.level_list[i].entity_registry[j];
@@ -503,14 +503,10 @@ void level_prev() {
 }
 
 Level* level_export(const char* l) {
-    Level* level;
-
-    level = gfc_hashmap_get(level_manager.level_hash, l);
-
-    if (!level) {
+    uint32_t* id = gfc_hashmap_get(level_manager.level_hash, l);
+    if (!id) {
         slog("level doesn't exist");
         return NULL;
     }
-
-    return level;
+    return &level_manager.level_list[*id];
 }

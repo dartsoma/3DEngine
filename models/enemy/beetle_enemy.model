@@ -1,0 +1,7 @@
+{
+    "model":
+    {
+        "obj":"models/enemy/beetle_enemy.obj",
+        "texture":"models/enemy/beetle_enemy.png"
+    }
+}

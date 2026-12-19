@@ -1,0 +1,7 @@
+{
+    "model":
+    {
+        "obj":"models/map/pipe_up_slope.obj",
+        "texture":"models/map/basic_terrain.png"
+    }
+}

@@ -1,0 +1,7 @@
+{
+    "model":
+    {
+        "obj":"models/map/straight_pump.obj",
+        "texture":"models/map/basic_terrain.png"
+    }
+}

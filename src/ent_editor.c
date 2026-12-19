@@ -140,27 +140,22 @@ void editor_think(Entity* self) {
             resource->a_data[AXIS_CAMERA].axis.y = pitch_min;
         }
     }
-    if ()
-        if (gfc_input_key_held("w"))
-            resource->a_data[AXIS_MOVE].axis.x = 1;
 
+    if (gfc_input_key_held("w"))
+        resource->a_data[AXIS_MOVE].axis.x = 1;
     if (gfc_input_key_held("s"))
         resource->a_data[AXIS_MOVE].axis.x = -1;
-
     if (gfc_input_key_held("d"))
         resource->a_data[AXIS_MOVE].axis.y = -1;
-
     if (gfc_input_key_held("a"))
         resource->a_data[AXIS_MOVE].axis.y = 1;
 
     if (gfc_input_key_held("g"))
-        resource->a_data[AXIS_MOVE].axis.x = 1;
-
+        resource->i_data[INT_TRANSFORMTYPE].value = TRANSFORM_MOVE;
     if (gfc_input_key_held("s"))
-        resource->a_data[AXIS_MOVE].axis.x = -1;
-
+        resource->i_data[INT_TRANSFORMTYPE].value = TRANSFORM_ROTATE;
     if (gfc_input_key_held("r"))
-        resource->a_data[AXIS_MOVE].axis.y = -1;
+        resource->i_data[INT_TRANSFORMTYPE].value = TRANSFORM_SCALE;
 
     kinematics->direction = gfc_vector2d(0, 0);
 

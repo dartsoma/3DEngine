@@ -1,7 +1,7 @@
 {
     "model":
     {
-        "obj":"models/map/powerup.obj",
-        "texture":"models/map/jumppack.png"
+        "obj":"models/map/jumppack.obj",
+        "texture":"models/map/item.png"
     }
 }

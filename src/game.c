@@ -1,3 +1,4 @@
+#include "editor.h"
 #include "gfc_color.h"
 #include "simple_json.h"
 #include "simple_logger.h"
@@ -45,6 +46,7 @@ void exitGame() {
 #define GS_QUIT 0
 #define GS_MENU 1
 #define GS_PLAY 2
+#define GS_EDITOR 3
 
 int main(int argc, char* argv[]) {
     // local variables
@@ -104,7 +106,8 @@ int main(int argc, char* argv[]) {
 
         deltatime = (current - lastUpdate) / 1000.f;
         deltastep += deltatime;
-        if (gamestate == GS_PLAY) {
+
+        if (gamestate == GS_PLAY || gamestate == GS_EDITOR) {
             entity_manager_think();
         }
 
@@ -121,7 +124,7 @@ int main(int argc, char* argv[]) {
 
             update_text(&typedebounce);
             update_windows(gf2d_mouse_get_position(), mousestate); // do all logic
-            if (gamestate == GS_PLAY) {
+            if (gamestate == GS_PLAY || gamestate == GS_EDITOR) {
                 entity_manager_update();
             }
         }
@@ -140,6 +143,11 @@ int main(int argc, char* argv[]) {
             entity_manager_draw();
             level_build();
         }
+
+        if (gamestate == GS_EDITOR) {
+            editor_draw_all();
+        }
+
         // delete soon
         // snprintf(name, sizeof(name), "Speed: %f", player_get_speed(player));
 

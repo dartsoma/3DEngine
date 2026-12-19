@@ -1,0 +1,74 @@
+{
+"statics": [
+        {
+          "name": "map",
+          "deformable": 1,
+          "model": "models/map/map-1.model"
+        },
+        {
+          "name": "rocks",
+          "deformable": 1,
+          "model": "models/map/rocks.model"
+        },
+        {
+          "name": "straight",
+          "deformable": 1,
+          "model": "models/map/straight.model"
+        },
+                {
+          "name": "down_slope",
+          "deformable": 1,
+          "model": "models/map/down_slope.model"
+        },
+                {
+          "name": "big_down_slope",
+          "deformable": 1,
+          "model": "models/map/big_down_slope.model"
+        },
+                {
+          "name": "hump",
+          "deformable": 1,
+          "model": "models/map/hump.model"
+        },
+                {
+          "name": "dip",
+          "deformable": 1,
+          "model": "models/map/dip.model"
+        },
+             {
+          "name": "turn_L",
+          "deformable": 1,
+          "model": "models/map/turn_L.model"
+        },
+             {
+          "name": "turn_R",
+          "deformable": 1,
+          "model": "models/map/turn_R.model"
+        },
+                  {
+          "name": "straight_pipe",
+          "deformable": 1,
+          "model": "models/map/straight_pipe.model"
+        },   {
+          "name": "hump_pipe",
+          "deformable": 1,
+          "model": "models/map/hump_pipe.model"
+        },
+          {
+          "name": "dip_pipe",
+          "deformable": 1,
+          "model": "models/map/dip_pipe.model"
+        },
+        {
+          "name": "pipe_down_slope",
+          "deformable": 1,
+          "model": "models/map/pipe_down_slope.model"
+        },
+          {
+          "name": "pipe_up_slope",
+          "deformable": 1,
+          "model": "models/map/pipe_up_slope.model"
+        }
+
+      ]
+}

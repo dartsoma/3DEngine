@@ -1,0 +1,7 @@
+{
+    "model":
+    {
+        "obj":"models/enemy/ground_enemy.obj",
+        "texture":"models/enemy/ground_enemy.png"
+    }
+}

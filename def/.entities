@@ -1,12 +1,79 @@
 {
 "entities": [
         {
-        "name": "",
-        "model": ""
+        "name":"void",
+        "model":"models/map/void.model",
+        "type":1
         },
-        {
-        "name": "",
-        "model": ""
+            {
+        "name":"anchor",
+        "model":"models/map/anchor.model",
+        "type":2
+        },
+            {
+        "name":"booster",
+        "model":"models/map/booster.model",
+        "type":3
+        },
+            {
+        "name":"pile",
+        "model":"models/map/pile.model",
+        "type":4
+        },
+            {
+        "name":"trash",
+        "model":"models/map/trash.model",
+        "type":5
+        },{
+        "name":"boostpack",
+        "model":"models/map/boostpack.model",
+        "type":6
+        },
+            {
+        "name":"fakepack",
+        "model":"models/map/fakepack.model",
+        "type":7
+        },
+            {
+        "name":"jumppack",
+        "model":"models/map/jumppack.model",
+        "type":8
+        },
+            {
+        "name":"abilitypack",
+        "model":"models/map/abilitypack.model",
+        "type":9
+        },
+            {
+        "name":"gravitypack",
+        "model":"models/map/gravitypack.model",
+        "type":10
+        },{
+        "name":"claw_enemy",
+        "model":"models/enemy/claw_enemy.model",
+        "type":11
+        },
+            {
+        "name":"ground_enemy",
+        "model":"models/enemy/ground.model",
+        "type":12
+        },
+            {
+        "name":"mine_enemy",
+        "model":"models/enemy/mine_enemy.model",
+        "type":13
+        },
+            {
+        "name":"nautilus_enemy",
+        "model":"models/enemy/nautilus_enemy.model",
+        "type":14
+        },
+            {
+        "name":"beetle_enemy",
+        "model":"models/enemy/beetle_enemy.model",
+        "type":15
         }
+
+
         ]
 }

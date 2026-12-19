@@ -1,0 +1,7 @@
+{
+    "model":
+    {
+        "obj":"models/map/turn_L.obj",
+        "texture":"models/map/basic_terrain.png"
+    }
+}

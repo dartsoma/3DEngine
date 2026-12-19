@@ -13,6 +13,21 @@
         ],
         "sprite": "images/backgrounds/menu.png",
         "elements": [
+                  {
+            "type": 5,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              0,
+              0
+            ],
+            "sprite": "images/backgrounds/menu.png",
+            "sprite_w": 1200,
+            "sprite_h": 720,
+            "active": 1
+          },
           {
             "type": 1,
             "size": [
@@ -105,6 +120,21 @@
         ],
         "sprite": "images/backgrounds/menu.png",
         "elements": [
+                          {
+            "type": 5,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              0,
+              0
+            ],
+            "sprite": "images/backgrounds/menu.png",
+            "sprite_w": 1200,
+            "sprite_h": 720,
+            "active": 1
+          },
           {
             "type": 5,
             "size": [
@@ -219,7 +249,7 @@
           }
         ]
       },
-      {
+{
         "name": "player_hud",
         "size": [
           1,
@@ -238,34 +268,75 @@
               1
             ],
             "position": [
-              33,
-              456
+              14,
+              437
             ],
-            "sprite": "images/ph_speedometer.png",
-            "sprite_w": 230,
-            "sprite_h": 282,
+            "sprite": "images/ph_pressure.png",
+            "sprite_w": 267,
+            "sprite_h": 301,
             "active": 1
           },
           {
-            "type": 2,
+            "type": 5,
             "size": [
               1,
               1
             ],
             "position": [
-              82,
-              515
+              919,
+              441
             ],
-            "name": "ph_mph",
-            "sprite": "n/a",
-            "sprite_w": 132,
-            "sprite_h": 111,
-            "fontsize": 0,
-            "b/w": 0,
+            "sprite": "images/ph_speedometer.png",
+            "sprite_w": 267,
+            "sprite_h": 301,
+            "active": 1
+          },{
+            "type": 4,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              407,
+              132
+            ],
+            "name": "eh_submit",
+            "active": 0,
+            "elements": [
+          {
+            "type": 1,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              415,
+              151
+            ],
+            "eventid": 1,
+            "sprite": "images/ph_mainmenu.png",
+            "sprite_w": 370,
+            "sprite_h": 109,
+            "active": 1
+          },
+          {
+            "type": 1,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              415,
+              352
+            ],
+            "eventid": 2,
+            "sprite": "images/ph_resume.png",
+            "sprite_w": 370,
+            "sprite_h": 109,
             "active": 1
           }
         ]
-      },
+      }]},
       {
         "name": "editor_hub",
         "size": [
@@ -339,7 +410,6 @@
                 "sprite_w": 85,
                 "sprite_h": 42,
                 "fontsize": 0,
-                "b/w": 0,
                 "active": 1
               },
               {
@@ -357,7 +427,6 @@
                 "sprite_w": 85,
                 "sprite_h": 42,
                 "fontsize": 0,
-                "b/w": 0,
                 "active": 1
               },
               {
@@ -375,7 +444,6 @@
                 "sprite_w": 85,
                 "sprite_h": 42,
                 "fontsize": 0,
-                "b/w": 0,
                 "active": 1
               },
               {
@@ -393,7 +461,6 @@
                 "sprite_w": 261,
                 "sprite_h": 42,
                 "fontsize": 0,
-                "b/w": 0,
                 "active": 1
               },
               {
@@ -406,7 +473,7 @@
                   200,
                   184
                 ],
-                "eventid": 8,
+                "eventid": 3,
                 "sprite": "images/eh_originreset.png",
                 "sprite_w": 112,
                 "sprite_h": 42,
@@ -422,7 +489,7 @@
                   127,
                   135
                 ],
-                "eventid": 9,
+                "eventid": 4,
                 "sprite": "images/eh_spawn.png",
                 "sprite_w": 108,
                 "sprite_h": 42,
@@ -438,7 +505,7 @@
                   51,
                   184
                 ],
-                "eventid": 10,
+                "eventid": 5,
                 "sprite": "images/eh_origin.png",
                 "sprite_w": 112,
                 "sprite_h": 42,
@@ -489,7 +556,6 @@
                 "sprite_w": 85,
                 "sprite_h": 42,
                 "fontsize": 0,
-                "b/w": 0,
                 "active": 1
               },
               {
@@ -507,7 +573,6 @@
                 "sprite_w": 85,
                 "sprite_h": 42,
                 "fontsize": 0,
-                "b/w": 0,
                 "active": 1
               },
               {
@@ -525,7 +590,6 @@
                 "sprite_w": 85,
                 "sprite_h": 42,
                 "fontsize": 0,
-                "b/w": 0,
                 "active": 1
               },
               {
@@ -543,7 +607,6 @@
                 "sprite_w": 85,
                 "sprite_h": 42,
                 "fontsize": 0,
-                "b/w": 0,
                 "active": 1
               },
               {
@@ -561,7 +624,6 @@
                 "sprite_w": 85,
                 "sprite_h": 42,
                 "fontsize": 0,
-                "b/w": 0,
                 "active": 1
               },
               {
@@ -579,7 +641,6 @@
                 "sprite_w": 85,
                 "sprite_h": 42,
                 "fontsize": 0,
-                "b/w": 0,
                 "active": 1
               },
               {
@@ -597,7 +658,6 @@
                 "sprite_w": 85,
                 "sprite_h": 42,
                 "fontsize": 0,
-                "b/w": 0,
                 "active": 1
               },
               {
@@ -615,7 +675,6 @@
                 "sprite_w": 85,
                 "sprite_h": 42,
                 "fontsize": 0,
-                "b/w": 0,
                 "active": 1
               },
               {
@@ -633,7 +692,6 @@
                 "sprite_w": 85,
                 "sprite_h": 42,
                 "fontsize": 0,
-                "b/w": 0,
                 "active": 1
               },
               {
@@ -651,9 +709,206 @@
                 "sprite_w": 261,
                 "sprite_h": 42,
                 "fontsize": 0,
-                "b/w": 0,
                 "active": 1
               }
+            ]
+          },
+          {
+            "type": 4,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              407,
+              132
+            ],
+            "name": "eh_submit",
+            "active": 0,
+            "elements": [
+              {
+                "type": 5,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  407,
+                  132
+                ],
+                "sprite": "images/eh_backdrop2_2.png",
+                "sprite_w": 355,
+                "sprite_h": 215,
+                "active": 1
+              },
+              {
+                "type": 2,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  484,
+                  148
+                ],
+                "name": "eh_levelname",
+                "sprite": "n/a",
+                "sprite_w": 261,
+                "sprite_h": 42,
+                "fontsize": 1,
+                "active": 1
+              },
+              {
+                "type": 2,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  484,
+                  199
+                ],
+                "name": "eh_music",
+                "sprite": "n/a",
+                "sprite_w": 261,
+                "sprite_h": 42,
+                "fontsize": 0,
+                "active": 1
+              },
+              {
+                "type": 2,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  484,
+                  249
+                ],
+                "name": "eh_boundx",
+                "sprite": "n/a",
+                "sprite_w": 85,
+                "sprite_h": 42,
+                "fontsize": 0,
+                "active": 1
+              },
+              {
+                "type": 2,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  572,
+                  249
+                ],
+                "name": "eh_boundy",
+                "sprite": "n/a",
+                "sprite_w": 85,
+                "sprite_h": 42,
+                "fontsize": 0,
+                "active": 1
+              },
+              {
+                "type": 2,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  660,
+                  249
+                ],
+                "name": "eh_boundz",
+                "sprite": "n/a",
+                "sprite_w": 85,
+                "sprite_h": 42,
+                "fontsize": 0,
+                "active": 1
+              },
+              {
+                "type": 2,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  484,
+                  295
+                ],
+                "name": "eh_boundw",
+                "sprite": "n/a",
+                "sprite_w": 85,
+                "sprite_h": 42,
+                "fontsize": 0,
+                "active": 1
+              },
+              {
+                "type": 2,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  572,
+                  295
+                ],
+                "name": "eh_boundh",
+                "sprite": "n/a",
+                "sprite_w": 85,
+                "sprite_h": 42,
+                "fontsize": 0,
+                "active": 1
+              },
+              {
+                "type": 2,
+                "size": [
+                  1,
+                  1
+                ],
+                "position": [
+                  660,
+                  295
+                ],
+                "name": "eh_boundd",
+                "sprite": "n/a",
+                "sprite_w": 85,
+                "sprite_h": 42,
+                "fontsize": 0,
+                "active": 1
+              },
+                        {
+            "type": 1,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              407,
+              360
+            ],
+            "eventid": 10,
+            "sprite": "images/eh_confirm.png",
+            "sprite_w": 77,
+            "sprite_h": 27,
+            "active": 1
+          },
+          {
+            "type": 1,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              685,
+              360
+            ],
+            "eventid": 11,
+            "sprite": "images/eh_cancel.png",
+            "sprite_w": 77,
+            "sprite_h": 27,
+            "active": 1
+          }
             ]
           },
           {
@@ -666,7 +921,7 @@
               36,
               604
             ],
-            "eventid": 11,
+            "eventid": 6,
             "sprite": "images/eh_quit.png",
             "sprite_w": 98,
             "sprite_h": 89,
@@ -682,7 +937,7 @@
               152,
               604
             ],
-            "eventid": 12,
+            "eventid": 7,
             "sprite": "images/eh_save.png",
             "sprite_w": 98,
             "sprite_h": 89,
@@ -698,7 +953,7 @@
               250,
               135
             ],
-            "eventid": 13,
+            "eventid": 8,
             "sprite": "images/eh_right.png",
             "sprite_w": 62,
             "sprite_h": 42,
@@ -714,7 +969,7 @@
               51,
               135
             ],
-            "eventid": 14,
+            "eventid": 9,
             "sprite": "images/eh_left.png",
             "sprite_w": 62,
             "sprite_h": 42,
@@ -734,6 +989,21 @@
         ],
         "sprite": "images/backgrounds/menu.png",
         "elements": [
+                          {
+            "type": 5,
+            "size": [
+              1,
+              1
+            ],
+            "position": [
+              0,
+              0
+            ],
+            "sprite": "images/backgrounds/menu.png",
+            "sprite_w": 1200,
+            "sprite_h": 720,
+            "active": 1
+          },
           {
             "type": 5,
             "size": [
@@ -778,7 +1048,7 @@
             "sprite": "images/lse_levelname.png",
             "sprite_w": 414,
             "sprite_h": 74,
-            "fontsize": 0,
+            "fontsize": 1,
             "b/w": 1,
             "active": 1
           },

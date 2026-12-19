@@ -10,6 +10,7 @@
 #include "level.h"
 #include <stdint.h>
 #include <stdlib.h>
+#include "ui_core.h"
 
 #include "player.h"
 
@@ -230,6 +231,9 @@ void player_think(Entity* self) {
 
     if (gfc_input_key_held("a"))
         resource->a_data[AXIS_MOVE].axis.y = 1;
+
+    if (gfc_input_key_pressed("ESCAPE"))
+        event_activate(1);
 
     // jump
     if (player_flag_check(self, FLAG_GROUNDED) && gfc_input_key_held("SPACE")) {

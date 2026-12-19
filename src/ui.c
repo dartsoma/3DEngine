@@ -1,3 +1,4 @@
+#include "ent_editor.h"
 #include "gfc_color.h"
 #include "simple_logger.h"
 #include "player.h"
@@ -7,6 +8,7 @@
 #include "gf2d_font.h"
 #include "ui_core.h"
 #include "level.h"
+#include "editor.h"
 #include <stdint.h>
 #include <string.h>
 
@@ -408,6 +410,7 @@ void event_activate(Uint8 id) {
             // start level, level start
 
             toggle_windows("level_select");
+            toggle_windows("player_hud");
             level_populate();
             Entity* player;
             player = player_create();
@@ -441,6 +444,30 @@ void event_activate(Uint8 id) {
             toggle_windows("level_select_edit");
             toggle_windows("main_menu");
             break;
+
+        case 18: {
+            toggle_windows("level_select_edit");
+            editor_hook_level(level_get_current(), 0);
+            editor_define_objects();
+            editor_build_exisiting_scene(level_get_current());
+            Entity* editor;
+            editor = editor_create();
+            *gs = 3;
+
+            break;
+        }
+        case 19: {
+            toggle_windows("level_select_edit");
+            editor_hook_level("", 1);
+            editor_define_objects();
+
+            Entity* editor;
+            editor = editor_create();
+
+            *gs = 3;
+
+            break;
+        }
     }
 }
 

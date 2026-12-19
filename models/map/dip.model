@@ -1,0 +1,7 @@
+{
+    "model":
+    {
+        "obj":"models/map/dip.obj",
+        "texture":"models/map/basic_terrain.png"
+    }
+}

@@ -1,0 +1,7 @@
+{
+    "model":
+    {
+        "obj":"models/map/hump_pipe.obj",
+        "texture":"models/map/basic_terrain.png"
+    }
+}
